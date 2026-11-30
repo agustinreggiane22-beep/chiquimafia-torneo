@@ -204,10 +204,20 @@ El único registro público es «Registrar mi cumpleaños», junto a la clasific
 
 Actualizar la implementación web existente con `Code-Apps-Script.txt` y ejecutar `aplicarCumpleanosMvpYPresencia`, según `actualizar-cumpleanos.html`. La función activa la pestaña `Cumpleanos Web`, confirma a Lauti con exactamente +1 MVP del partido anterior al 21/11/2026 manteniendo el cierre, y comprueba el +1 de presencia de Mati Billo en fecha 7 sin duplicarlo. No reabre la votación. La página verifica los datos reales por separado; publicar el sitio no ejecuta estos cambios en Google.
 
-Cuando todos los jugadores activos completaron su fecha, el botón desaparece; vuelve a mostrarse si se agrega un jugador sin cumpleaños. La pestaña de cumpleaños persiste al reiniciar temporadas. Una fecha registrada no se sobrescribe desde el formulario público; el organizador puede corregir día o mes directamente en esa fila de Google Sheets. Pruebas de backend: `node --test tests/birthdays.test.cjs`. Prueba de interfaz: `CHIQUI_TEST_URL=http://127.0.0.1:8105/ node tests/birthdays.cjs`.
+Cuando todos los jugadores activos completaron su fecha, el botón desaparece; vuelve a mostrarse si se agrega un jugador sin cumpleaños. La pestaña de cumpleaños persiste al reiniciar temporadas. Una fecha registrada no se sobrescribe desde el formulario público; el organizador puede corregir día o mes desde Administrador → Cumpleaños o desde esa fila de Google Sheets. Pruebas de backend: `node --test tests/birthdays.test.cjs`. Prueba de interfaz: `CHIQUI_TEST_URL=http://127.0.0.1:8105/ node tests/birthdays.cjs`.
 
 ### Publicación con fallos de conexión
 
 Si se pierde la respuesta al POST del resultado, la web consulta el estado público actualizado (JSON directo con respaldo JSONP) y confirma únicamente un marcador y un registro de goleadores/pases que coincidan con lo solicitado. No reenvía la escritura automáticamente. Si no puede comprobarlo, conserva las anotaciones y muestra una indicación de conexión/implementación. Un resultado confirmado se distingue de un fallo posterior al refrescar estadísticas: en ese caso el mensaje dice que está publicado y pide recargar la vista.
 
 Prueba con fallos de transporte simulados, sin escribir en Google: `CHIQUI_TEST_URL=http://127.0.0.1:8106/ node tests/result-network.cjs`.
+
+### Administrar cumpleaños y saludo con fuegos artificiales
+
+Implementar la versión completa de Código.gs y activar los cumpleaños. Administrador → Cumpleaños permite elegir un jugador activo, agregar o corregir día/mes y borrar únicamente la fecha. Las tres rutas privadas requieren PIN; las fechas no se agregan al estado público. Eliminar a alguien desde Administrar jugadores detiene su saludo sin borrar su cumpleaños, por si vuelve. Los cambios de plantel actualizan el saludo y los formularios sin recargar.
+
+El saludo del inicio es compacto, muestra varios nombres cuando corresponde y usa tres fuegos artificiales SVG con animación CSS. No descarga imágenes ni bibliotecas de efectos y respeta la preferencia de reducir movimiento. El formulario público sigue independiente del MVP y se oculta cuando todo el plantel está registrado.
+
+La lista privada del organizador se entrega en un archivo completo separado, fuera del repositorio público; contiene únicamente día/mes y una función de carga que no duplica registros y reporta nombres faltantes o ambiguos. Esa carga la ejecuta el propietario desde el editor de Apps Script; publicar la web no importa la lista en Google.
+
+Pruebas: `node --test tests/birthday-admin.test.cjs tests/birthdays.test.cjs`, `CHIQUI_TEST_URL=http://127.0.0.1:8110/ node tests/birthday-admin.cjs` y `CHIQUI_TEST_URL=http://127.0.0.1:8110/ node tests/birthdays.cjs`.

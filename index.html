@@ -8,7 +8,7 @@
   <title>CHIQUIMAFIA TORNEO</title>
   <link rel="preload" href="assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site-98aa4e379d3f.css">
+  <link rel="stylesheet" href="css/site-4e3807890427.css">
 </head>
 <body>
   <div class="page-background" aria-hidden="true"></div>
@@ -142,6 +142,7 @@
             <p class="admin-help">Los votos y declaraciones anteriores siguen guardados. Elegí otra fecha en “Partido / historial” para consultarlos.</p>
           </section>
             <article class="card admin-tool"><span class="eyebrow">PLANTEL DEL TORNEO</span><h3>Administrar jugadores</h3><form id="playerAdminForm"><label>Nombre del jugador nuevo<input id="newPlayerName" maxlength="50" required placeholder="Nombre o apodo"></label><button type="submit">Agregar jugador al torneo</button><p id="playerAdminMessage" class="form-message"></p></form><div id="webPlayersList"></div><p class="admin-help">Los invitados ocasionales se escriben directamente al armar los equipos y no se agregan acá.</p></article>
+            <article class="card admin-tool birthday-admin-card"><div class="birthday-admin-heading"><span class="birthday-admin-emblem" aria-hidden="true">🎂</span><div><span class="eyebrow">FECHAS DEL PLANTEL</span><h3>Cumpleaños</h3></div></div><details id="birthdayAdminTools" class="admin-subtool"><summary>Agregar, corregir o borrar cumpleaños</summary><div class="admin-subtool-content"><p class="admin-help">Si alguien deja de venir, eliminalo en Administrar jugadores: su saludo deja de aparecer y se conserva su fecha por si vuelve. Borrar solo el cumpleaños mantiene al jugador en el torneo.</p><form id="birthdayAdminForm"><label>Jugador<select id="birthdayAdminPlayer" required><option value="">Elegí un jugador</option></select></label><div class="compact-fields"><label>Día<input id="birthdayAdminDay" type="number" min="1" max="31" step="1" inputmode="numeric" required></label><label>Mes<select id="birthdayAdminMonth" required><option value="">Elegí el mes</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label></div><button id="birthdayAdminSave" type="submit">Guardar cumpleaños</button><button id="birthdayAdminDelete" class="danger-admin-button" type="button" disabled>Borrar cumpleaños</button></form><p id="birthdayAdminMessage" class="form-message" role="status"></p></div></details></article>
             <div hidden aria-hidden="true"><form id="historicalChampionForm"><input id="historicalSeason"><input id="historicalChampion"><input id="historicalPoints" value="0"><input id="historicalGoals" value="0"><input id="historicalAttendance" value="0"><input id="historicalMvps" value="0"><p id="historicalChampionMessage"></p></form></div>
             <details class="admin-season-tools"><summary>Temporada y recuperación de premios</summary><div class="admin-grid">
             <article class="card admin-tool danger-tool"><span class="eyebrow">FINALIZAR TEMPORADA</span><h3>Coronar campeón y guardar torneo</h3><p>Calcula al campeón, guarda las estadísticas históricas e inicia una temporada nueva conservando los jugadores.</p><form id="resetSeasonForm"><label>Nombre de la temporada que termina<input id="seasonArchiveName" required placeholder="Ej.: Apertura 2026"></label><label>Escribí FINALIZAR para confirmar<input id="resetConfirmation" required autocomplete="off"></label><button type="submit">🏆 Finalizar y coronar campeón</button><p id="resetMessage" class="form-message"></p></form></article>
@@ -171,10 +172,11 @@
   <dialog id="teamPlayerPicker" aria-labelledby="teamPickerTitle"><header class="team-picker-header"><h3 id="teamPickerTitle">Elegir jugador</h3><button id="closeTeamPicker" type="button" aria-label="Cerrar lista de jugadores">×</button></header><p id="teamPickerSide" class="admin-help"></p><input id="teamPickerSearch" type="search" placeholder="Buscar jugador" aria-label="Buscar jugador" autocomplete="off"><div id="teamPickerChoices" class="team-picker-choices"></div><details id="teamPickerGuestDetails"><summary>Agregar un invitado</summary><form id="teamPickerGuestForm"><input id="teamPickerGuest" maxlength="50" placeholder="Nombre del invitado" aria-label="Nombre del invitado" required><button type="submit">Elegir invitado</button></form></details><p id="teamPickerMessage" class="form-message error" role="status"></p><button id="cancelTeamPicker" class="secondary-admin-button" type="button">Cancelar</button></dialog>
   <script src="js/config.js?v=2026072707"></script>
   <script src="js/sheets.js?v=2026112103"></script>
-  <script src="js/goals.js?v=2026112103"></script>
+  <script src="js/goals.js?v=2026113002"></script>
   <script src="js/shared-score.js?v=2026102502"></script>
   <script src="js/live-score.js?v=2026102601"></script>
-  <script src="js/birthdays.js?v=2026112102"></script>
+  <script src="js/birthdays.js?v=2026113004"></script>
+  <script src="js/birthday-admin.js?v=2026113002"></script>
   <script src="js/mvp-voting.js?v=2026112102"></script>
   <script src="js/player-experience.js?v=2026111701"></script>
   <script src="js/app.js?v=2026112103"></script>

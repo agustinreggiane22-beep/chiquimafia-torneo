@@ -21,6 +21,9 @@ function doPost(e) {
     if(body.action==='applyLiveOperation')return json_({ok:true,session:applyLiveOperation_(body.token,body.operation)});
     if(body.action==='getBirthdays')return json_({ok:true,birthdays:publicBirthdays_()});
     if(body.action==='saveBirthday')return json_({ok:true,...saveBirthday_(body.item)});
+    if(body.action==='listBirthdaysAdmin'){requirePin_(body.pin);return json_({ok:true,items:rawBirthdays_().map(b=>({player:b.player,day:Number(b.day),month:Number(b.month)}))})}
+    if(body.action==='saveBirthdayAdmin'){requirePin_(body.pin);return json_({ok:true,...saveBirthdayAdmin_(body.item)})}
+    if(body.action==='deleteBirthdayAdmin'){requirePin_(body.pin);return json_({ok:true,...deleteBirthdayAdmin_(body.player)})}
     if (body.action === 'submit') throw new Error('Los goles los registra el administrador. Usá Votación de MVP.');
     if (body.action === 'voteMvp') { migrateMvpSchedule_(); return json_({ok:true,item:voteMvp_(body.item)}); }
     if (body.action === 'listMatchRecords') { closeMvpVoting(); return json_({ok:true,items:listMatchRecords_(),serverNow:new Date().toISOString()}); }
@@ -86,8 +89,8 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-11-21-cumpleanos-v1',
-    capabilities: {matchVotingV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_()},
+    version: '2026-11-30-cumpleanos-admin-v1',
+    capabilities: {matchVotingV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -926,3 +929,20 @@ function aplicarCumpleanosMvpYPresencia(){
   try{result.presence=sumarPresenciaMatiBilloFecha7()}catch(error){result.presenceError=error.message;console.log('Presencia: '+error.message)}
   console.log('Cumpleaños activados. Volvé a comprobar los cambios desde la página.');return result;
 }
+
+function saveBirthdayAdmin_(item){return locked_(()=>{
+  const birthday=validBirthday_(item&&item.day,item&&item.month),player=listWebPlayers_().find(p=>p.status!=='deleted'&&participantKey_(p.name)===participantKey_(item&&item.player))?.name;
+  if(!player)throw new Error('Elegí un jugador activo del plantel.');
+  const sheet=genericSheet_(BIRTHDAYS_SHEET_NAME,['player','day','month','createdAt']),rows=sheet.getDataRange().getValues(),header=rows[0],column=header.indexOf('player'),matches=[];
+  rows.forEach((row,i)=>{if(i&&participantKey_(row[column])===participantKey_(player))matches.push(i+1)});
+  if(matches.length>1)throw new Error('Hay cumpleaños duplicados para ese jugador. Revisá la planilla antes de modificarlo.');
+  if(matches.length){const row=rows[matches[0]-1].slice();row[column]=player;row[header.indexOf('day')]=birthday.day;row[header.indexOf('month')]=birthday.month;sheet.getRange(matches[0],1,1,row.length).setValues([row])}
+  else{const row=header.map(h=>({player,day:birthday.day,month:birthday.month,createdAt:new Date().toISOString()})[h]??'');sheet.appendRow(row)}
+  PropertiesService.getScriptProperties().setProperty('BIRTHDAYS_ENABLED','true');SpreadsheetApp.flush();return {birthdays:publicBirthdays_()};
+})}
+function deleteBirthdayAdmin_(player){return locked_(()=>{
+  if(!String(player||'').trim())throw new Error('Elegí el jugador cuyo cumpleaños querés borrar.');
+  const sheet=genericSheet_(BIRTHDAYS_SHEET_NAME,['player','day','month','createdAt']),rows=sheet.getDataRange().getValues(),column=rows[0].indexOf('player');let removed=0;
+  for(let i=rows.length-1;i>0;i--)if(participantKey_(rows[i][column])===participantKey_(player)){sheet.deleteRow(i+1);removed++}
+  SpreadsheetApp.flush();return {removed,birthdays:publicBirthdays_()};
+})}

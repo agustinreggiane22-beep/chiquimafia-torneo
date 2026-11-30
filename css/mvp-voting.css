@@ -160,11 +160,10 @@
 @media(max-width:600px) { #mvpVotingDialog { border-radius:28px; padding:9px 9px 26px; } #mvpVotingDialog .mvp-dialog-header { padding:13px 5px 18px; min-height:89px; } #mvpVotingDialog .mvp-dialog-header h2 { font-size:clamp(32px,9.8vw,38px); } #mvpVotingDialog .mvp-dialog-header span { font-size:11px; } #mvpVotingDialog .mvp-player { min-height:51px; } }
 @media(prefers-reduced-motion:reduce) { #mvpVotingDialog::before,.mvp-frame-glints i { animation:none!important; } .mvp-frame-glints i { opacity:.65; } }
 
-/* One-time day/month collection stays inside the compact voting card. */
+/* Birthday registration and compact homepage greeting. */
 .birthday-fields{display:grid;grid-template-columns:minmax(65px,.7fr) minmax(0,1.3fr);gap:10px;margin-bottom:10px}
 .birthday-fields label{display:grid;gap:4px;font:700 12px Inter,sans-serif}
 .birthday-fields input,.birthday-fields select{width:100%;min-width:0;min-height:42px;border:1px solid #b6cbd7;border-radius:8px;padding:8px;background:white;color:#173e58;font:600 16px Inter,sans-serif}
-#inicio .birthday-banner{grid-column:1/-1!important;padding:13px 16px;border:1px solid #b78a2c;border-radius:14px;background:#fff8e5;color:#60460e;font:700 15px/1.4 Inter,sans-serif;text-align:center;overflow-wrap:anywhere}
 .birthday-registration{margin:0 0 16px;padding:12px 14px;border:1px solid #b78a2c;border-radius:12px;background:#fff9e9;color:#173e58}
 .birthday-registration[hidden]{display:none}
 .birthday-registration summary{cursor:pointer;font:700 14px/1.4 Inter,sans-serif}
@@ -175,4 +174,34 @@
 #birthdayRosterSave{min-height:44px;padding:10px;border:0;border-radius:9px;background:#153b55;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}
 #birthdayRosterSave:disabled{opacity:.6;cursor:default}
 
-.birthday-banner[hidden]{display:none}
+#inicio .birthday-banner[hidden]{display:none}
+
+/* A compact celebration, in the tournament's gold and sky blue. */
+#inicio .birthday-banner{grid-column:1/-1!important;position:relative;isolation:isolate;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px;border:1px solid #d8bc70;border-top:3px solid #c69a31;border-radius:20px;background:radial-gradient(ellipse at 100% 100%,#d9f1fc 0,transparent 53%),radial-gradient(ellipse at 0 0,#fff0b9 0,transparent 55%),#fffdf7;box-shadow:0 6px 22px #101c2e16,inset 0 0 0 3px #ffffffa6;color:#153249;overflow:hidden;text-align:left}
+.birthday-emblem,.birthday-admin-emblem{display:grid;place-items:center;flex-shrink:0;width:48px;height:48px;border:1px solid #ddc480;border-radius:50%;background:linear-gradient(135deg,#fffef9,#fae7ac);box-shadow:0 3px 10px #92732814;font-size:25px}
+.birthday-greeting{position:relative;z-index:1;display:grid;gap:3px;min-width:0}
+.birthday-eyebrow{font:800 10px/1.3 Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#8e6720}
+.birthday-names{display:block;font:800 clamp(21px,5.4vw,27px)/1.1 'Barlow Condensed',sans-serif;color:#193a51;overflow-wrap:anywhere;text-transform:none}
+.birthday-wish{font:500 11px/1.4 Inter,sans-serif;color:#506877}
+.birthday-today{align-self:start;position:relative;z-index:1;padding:5px 7px;border:1px solid #d7bd7d;border-radius:7px;background:#fffaf0cc;color:#866017;font:800 9px/1.2 Inter,sans-serif;letter-spacing:.5px;white-space:nowrap}
+.birthday-today:empty{display:none}
+.birthday-sparks{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.birthday-admin-card{position:relative;border-top:3px solid #c69a31!important;background:radial-gradient(ellipse at 100% 0,#e6f5fc 0,transparent 34%),#fff!important}
+.birthday-admin-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.birthday-admin-heading h3{margin:3px 0 0!important}
+.birthday-admin-heading .eyebrow{color:#8e6720}
+.birthday-admin-emblem{width:44px;height:44px;font-size:23px}
+.birthday-admin-card .admin-subtool{border-top-color:#e5d4aa}
+#birthdayAdminForm{margin-top:14px}
+#birthdayAdminSave{background:linear-gradient(110deg,#13334b,#235773);border:1px solid #244e67;box-shadow:0 3px 9px #14364c18}
+#birthdayAdminDelete{background:#fff8f5;color:#9f4333;border:1px solid #eed1c8}
+@media(max-width:380px){#inicio .birthday-banner{grid-template-columns:40px minmax(0,1fr) auto;gap:9px;padding:13px 11px}.birthday-emblem{width:40px;height:40px;font-size:22px}.birthday-eyebrow{font-size:9px;letter-spacing:.8px}.birthday-today{padding:4px;font-size:8px}}
+
+.birthday-firework{position:absolute;display:block;width:86px;height:86px;color:#c18a16;transform-origin:center;animation:birthday-firework-burst 4.8s cubic-bezier(.2,.6,.3,1) infinite;will-change:transform,opacity}
+.birthday-firework line{stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.birthday-firework circle{fill:currentColor}
+.birthday-firework:nth-child(1){left:-15px;top:-15px;animation-delay:-.8s}
+.birthday-firework:nth-child(2){right:-9px;bottom:-28px;color:#398fb9;animation-delay:-2.4s;width:106px;height:106px}
+.birthday-firework:nth-child(3){right:22%;top:-44px;animation-delay:-3.9s;width:100px;height:100px}
+@keyframes birthday-firework-burst{0%,8%{transform:scale(.12);opacity:0}22%{opacity:.82}42%{transform:scale(.88);opacity:.65}65%,100%{transform:scale(1.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.birthday-firework{animation:none;transform:scale(.78);opacity:.35;will-change:auto}}
