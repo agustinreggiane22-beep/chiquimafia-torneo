@@ -20,7 +20,7 @@ function doPost(e) {
     if(body.action==='getLiveSession')return json_({ok:true,session:getLiveSession_(body.token)});
     if(body.action==='applyLiveOperation')return json_({ok:true,session:applyLiveOperation_(body.token,body.operation)});
     if(body.action==='getBirthdays')return json_({ok:true,birthdays:publicBirthdays_()});
-    if(body.action==='saveBirthday')return json_({ok:true,...saveBirthday_(body.item)});
+    if(body.action==='saveBirthday'){requirePin_(body.pin);return json_({ok:true,...saveBirthdayAdmin_(body.item)})}
     if(body.action==='listBirthdaysAdmin'){requirePin_(body.pin);return json_({ok:true,items:rawBirthdays_().map(b=>({player:b.player,day:Number(b.day),month:Number(b.month)}))})}
     if(body.action==='saveBirthdayAdmin'){requirePin_(body.pin);return json_({ok:true,...saveBirthdayAdmin_(body.item)})}
     if(body.action==='deleteBirthdayAdmin'){requirePin_(body.pin);return json_({ok:true,...deleteBirthdayAdmin_(body.player)})}
@@ -89,8 +89,8 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-11-30-cumpleanos-admin-v1',
-    capabilities: {matchVotingV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true},
+    version: '2026-12-01-cumpleanos-solo-admin-v1',
+    capabilities: {matchVotingV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -903,13 +903,6 @@ function publicBirthdays_(){
   const serverDate=matchDay_(new Date()),month=Number(serverDate.slice(5,7)),day=Number(serverDate.slice(8,10)),hidden=new Set(listWebPlayers_().filter(p=>p.status==='deleted').map(p=>participantKey_(p.name))),profiles=rawBirthdays_();
   return {serverDate,registeredPlayers:[...new Set(profiles.map(p=>p.player))],today:birthdaysReady_()?profiles.filter(p=>Number(p.day)===day&&Number(p.month)===month&&!hidden.has(participantKey_(p.player))).map(p=>p.player):[]};
 }
-function saveBirthday_(item){return locked_(()=>{
-  if(!birthdaysReady_())throw new Error('El registro de cumpleaños todavía no está activado.');
-  const birthday=validBirthday_(item&&item.day,item&&item.month),player=listWebPlayers_().find(p=>p.status!=='deleted'&&participantKey_(p.name)===participantKey_(item&&item.player))?.name;
-  if(!player)throw new Error('Elegí tu nombre entre los jugadores del plantel.');
-  if(!rawBirthdays_().some(p=>participantKey_(p.player)===participantKey_(player))){genericSheet_(BIRTHDAYS_SHEET_NAME,['player','day','month','createdAt']).appendRow([player,birthday.day,birthday.month,new Date().toISOString()]);SpreadsheetApp.flush()}
-  return {registered:true,birthdays:publicBirthdays_()};
-})}
 function activarCumpleanos(){genericSheet_(BIRTHDAYS_SHEET_NAME,['player','day','month','createdAt']);PropertiesService.getScriptProperties().setProperty('BIRTHDAYS_ENABLED','true');return {enabled:true}}
 function asignarMvpDelPlazoAnteriorALauti(){return locked_(()=>{
   const props=PropertiesService.getScriptProperties(),saved=Number(props.getProperty('MVP_LAUTI_TARGET_20261120')||props.getProperty('MVP_REOPEN_TARGET_20261120')||0),deleted=new Set(listRows_(DELETED_DATES_SHEET_NAME,['matchNumber','deletedAt']).map(r=>Number(r.matchNumber))),published=listResults_().filter(r=>String(r.played)!=='false'&&!deleted.has(Number(r.matchNumber))).sort((a,b)=>Number(b.matchNumber)-Number(a.matchNumber));

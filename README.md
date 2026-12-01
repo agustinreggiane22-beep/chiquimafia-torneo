@@ -200,11 +200,11 @@ Pruebas: `node --test tests/mvp-reopen.test.cjs tests/mvp-backend.test.cjs` y `C
 
 ### Cumpleaños y ajustes confirmados
 
-El único registro público es «Registrar mi cumpleaños», junto a la clasificación: cualquier jugador activo del plantel elige su nombre y guarda día y mes una vez, sin año. No exige haber jugado ni votar. El registro no habilita votos ni suma puntos, y el MVP no exige cumpleaños. La portada muestra un saludo durante el día correspondiente en Argentina; no publica las fechas individuales.
+La carga de cumpleaños se realiza exclusivamente en Administrador → Cumpleaños. Agregar, editar, borrar y consultar fechas privadas requiere el PIN. La ruta antigua `saveBirthday` también valida PIN; los clientes antiguos sin credenciales reciben un rechazo y no modifican datos. La web pública muestra solo los saludos del día, sin formularios de registro. El MVP sigue independiente del cumpleaños.
 
-Actualizar la implementación web existente con `Code-Apps-Script.txt` y ejecutar `aplicarCumpleanosMvpYPresencia`, según `actualizar-cumpleanos.html`. La función activa la pestaña `Cumpleanos Web`, confirma a Lauti con exactamente +1 MVP del partido anterior al 21/11/2026 manteniendo el cierre, y comprueba el +1 de presencia de Mati Billo en fecha 7 sin duplicarlo. No reabre la votación. La página verifica los datos reales por separado; publicar el sitio no ejecuta estos cambios en Google.
+Actualizar la implementación web existente con `Code-Apps-Script.txt`, según `actualizar-cumpleanos.html`. Las fechas existentes se conservan y no hace falta volver a importar la lista ni ejecutar una función para restringir la carga al admin. Si el proyecto no tenía cumpleaños activados, se pueden activar desde el editor o guardando la primera fecha como administrador. Publicar la web no actualiza por sí solo la implementación de Google.
 
-Cuando todos los jugadores activos completaron su fecha, el botón desaparece; vuelve a mostrarse si se agrega un jugador sin cumpleaños. La pestaña de cumpleaños persiste al reiniciar temporadas. Una fecha registrada no se sobrescribe desde el formulario público; el organizador puede corregir día o mes desde Administrador → Cumpleaños o desde esa fila de Google Sheets. Pruebas de backend: `node --test tests/birthdays.test.cjs`. Prueba de interfaz: `CHIQUI_TEST_URL=http://127.0.0.1:8105/ node tests/birthdays.cjs`.
+Las fechas persisten al reiniciar temporadas. Pruebas de backend: `node --test tests/birthdays.test.cjs tests/birthday-admin.test.cjs`; interfaz: `CHIQUI_TEST_URL=http://127.0.0.1:8113/ node tests/birthdays.cjs`.
 
 ### Publicación con fallos de conexión
 
@@ -216,7 +216,7 @@ Prueba con fallos de transporte simulados, sin escribir en Google: `CHIQUI_TEST_
 
 Implementar la versión completa de Código.gs y activar los cumpleaños. Administrador → Cumpleaños permite elegir un jugador activo, agregar o corregir día/mes y borrar únicamente la fecha. Las tres rutas privadas requieren PIN; las fechas no se agregan al estado público. Eliminar a alguien desde Administrar jugadores detiene su saludo sin borrar su cumpleaños, por si vuelve. Los cambios de plantel actualizan el saludo y los formularios sin recargar.
 
-El saludo del inicio es compacto, muestra varios nombres cuando corresponde y usa tres fuegos artificiales SVG con animación CSS. No descarga imágenes ni bibliotecas de efectos y respeta la preferencia de reducir movimiento. El formulario público sigue independiente del MVP y se oculta cuando todo el plantel está registrado.
+El saludo del inicio es compacto, muestra varios nombres cuando corresponde y usa tres fuegos artificiales SVG con animación CSS. No descarga imágenes ni bibliotecas de efectos y respeta la preferencia de reducir movimiento. La página pública no permite registrar cumpleaños; los votos MVP no requieren ninguna fecha de nacimiento.
 
 La lista privada del organizador se entrega en un archivo completo separado, fuera del repositorio público; contiene únicamente día/mes y una función de carga que no duplica registros y reporta nombres faltantes o ambiguos. Esa carga la ejecuta el propietario desde el editor de Apps Script; publicar la web no importa la lista en Google.
 
