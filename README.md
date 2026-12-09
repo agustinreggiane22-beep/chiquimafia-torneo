@@ -221,3 +221,11 @@ El saludo del inicio es compacto, muestra varios nombres cuando corresponde y us
 La lista privada del organizador se entrega en un archivo completo separado, fuera del repositorio público; contiene únicamente día/mes y una función de carga que no duplica registros y reporta nombres faltantes o ambiguos. Esa carga la ejecuta el propietario desde el editor de Apps Script; publicar la web no importa la lista en Google.
 
 Pruebas: `node --test tests/birthday-admin.test.cjs tests/birthdays.test.cjs`, `CHIQUI_TEST_URL=http://127.0.0.1:8110/ node tests/birthday-admin.cjs` y `CHIQUI_TEST_URL=http://127.0.0.1:8110/ node tests/birthdays.cjs`.
+
+### Vista previa profesional 3D
+
+`demos/profesional-3d/` es una página independiente con datos de ejemplo. No importa la configuración del administrador ni consulta o modifica Google Apps Script. La portada, administración y estadísticas reales conservan su versión anterior.
+
+La pelota utiliza WebGL local con 12 pentágonos y 20 hexágonos, iluminación y rotación mediante arrastre o flechas. El desplazamiento acompaña la escena; la animación se detiene fuera de pantalla o con la pestaña oculta, limita la resolución y respeta reducir movimiento. Sin WebGL, se muestra una imagen local. No se descargan bibliotecas 3D externas.
+
+Validación: `node --test tests/profesional-3d.test.cjs` y `CHIQUI_TEST_URL=http://127.0.0.1:8120/ node tests/profesional-3d.cjs`. Incluye geometría, cinco anchos sin desborde, controles, equipos, categorías, pausa y alternativa sin WebGL.
