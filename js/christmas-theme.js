@@ -5,7 +5,8 @@
  function refresh(){
   clearTimeout(timer);
   const now=Number(window.ChiquiGoals?.serverTime?.()??Date.now()),active=now>=start&&now<end;
-  root.toggleAttribute('data-christmas',active);
+  const changed=root.hasAttribute('data-christmas')!==active;root.toggleAttribute('data-christmas',active);
+  if(changed)window.dispatchEvent?.(new Event('chiqui:christmas'));
   if(!document.hidden&&now<end){const boundary=now<start?start:end;timer=setTimeout(refresh,Math.min(60000,Math.max(1,boundary-now)))}
  }
  window.ChiquiChristmas={refresh,active:()=>root.hasAttribute('data-christmas')};
