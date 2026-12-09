@@ -1,0 +1,30 @@
+/* Temporary Christmas decoration. Every override disappears with the date attribute. */
+.christmas-badge,.christmas-lights{display:none}
+html[data-christmas] .topbar{border-bottom-color:#b99441;box-shadow:0 4px 25px #0003,0 1px #d8b85a66}
+html[data-christmas] .topbar::after{content:"";position:absolute;top:calc(100% - 4px);left:0;right:0;height:58px;background:url('../assets/christmas-garland-2026.webp') center top / 560px auto repeat-x;pointer-events:none;z-index:0}
+html[data-christmas] .christmas-lights{display:block;position:absolute;top:calc(100% + 7px);left:0;right:0;height:28px;pointer-events:none;background:radial-gradient(circle at 7% 30%,#fff4bc 0 1px,#ffd97988 2px,transparent 9px),radial-gradient(circle at 27% 60%,#fff4bc 0 1px,#ffd97988 2px,transparent 9px),radial-gradient(circle at 49% 30%,#fff4bc 0 1px,#ffd97988 2px,transparent 9px),radial-gradient(circle at 72% 70%,#fff4bc 0 1px,#ffd97988 2px,transparent 9px),radial-gradient(circle at 93% 35%,#fff4bc 0 1px,#ffd97988 2px,transparent 9px);animation:christmas-light-glow 4.5s ease-in-out infinite;z-index:1}
+html[data-christmas] .topbar .main-nav{z-index:2}
+html[data-christmas] #inicio .christmas-badge{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:100%;margin:20px 0 0;padding:7px 14px;border:1px solid #e4c063;border-radius:8px;background:linear-gradient(110deg,#ffe8a2,#d1a441 55%,#f5dfa0);color:#3c2b0d;box-shadow:0 3px 14px #0002;font:900 14px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.12em}
+html[data-christmas] #inicio .hero-copy p{margin-top:16px}
+html[data-christmas] #inicio .hero-heading{position:relative}
+html[data-christmas] #inicio .hero-heading::after{content:"";position:absolute;bottom:-8px;right:-3px;width:74px;height:30px;background:url('../assets/christmas-garland-2026.webp') right center / 270px auto no-repeat;transform:rotate(-13deg);pointer-events:none}
+html[data-christmas] #inicio #seasonStatusCard,
+html[data-christmas] #inicio #featuredMatch,
+html[data-christmas] #inicio #recentResultCard,
+html[data-christmas] #inicio .home-info-grid .fund-card{border-color:#bf923b;box-shadow:0 0 0 1px #e7c66b30,inset 0 0 14px #d9ab3312}
+html[data-christmas] #inicio #seasonStatusCard::after,
+html[data-christmas] #inicio #featuredMatch::after,
+html[data-christmas] #inicio #recentResultCard::after,
+html[data-christmas] #inicio .home-info-grid .fund-card::after{content:"";display:block;position:absolute;top:0;right:0;left:auto;bottom:auto;width:68px;height:30px;border:0;border-radius:0;background:url('../assets/christmas-garland-2026.webp') right top / 280px auto no-repeat;opacity:.95;pointer-events:none;z-index:0;transform:rotate(12deg);transform-origin:top right}
+html[data-christmas] #inicio #seasonStatusCard,
+html[data-christmas] #inicio #recentResultCard,
+html[data-christmas] #inicio .home-info-grid .fund-card{position:relative}
+html[data-christmas] #inicio #seasonStatusCard>*,
+html[data-christmas] #inicio #featuredMatch>*,
+html[data-christmas] #inicio #recentResultCard>*,
+html[data-christmas] #inicio .home-info-grid .fund-card>*{position:relative;z-index:1}
+html[data-christmas] .section-header h2{position:relative}
+html[data-christmas] .section-header h2::after{content:"✦";display:inline-block;margin-left:10px;color:#ac7d22;font:700 .34em/1 Inter,sans-serif;vertical-align:middle}
+@keyframes christmas-light-glow{0%,100%{opacity:.55}50%{opacity:1}}
+@media(max-width:800px){html[data-christmas] .topbar::after{height:50px;background-size:450px auto}html[data-christmas] .christmas-lights{height:23px;top:calc(100% + 3px)}html[data-christmas] #inicio .christmas-badge{font-size:12px;padding:7px 12px;margin-top:18px}html[data-christmas] #inicio .hero-heading::after{width:59px;height:26px;background-size:245px auto}}
+@media(prefers-reduced-motion:reduce){html[data-christmas] .christmas-lights{animation:none;opacity:.85}}

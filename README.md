@@ -221,3 +221,11 @@ El saludo del inicio es compacto, muestra varios nombres cuando corresponde y us
 La lista privada del organizador se entrega en un archivo completo separado, fuera del repositorio público; contiene únicamente día/mes y una función de carga que no duplica registros y reporta nombres faltantes o ambiguos. Esa carga la ejecuta el propietario desde el editor de Apps Script; publicar la web no importa la lista en Google.
 
 Pruebas: `node --test tests/birthday-admin.test.cjs tests/birthdays.test.cjs`, `CHIQUI_TEST_URL=http://127.0.0.1:8110/ node tests/birthday-admin.cjs` y `CHIQUI_TEST_URL=http://127.0.0.1:8110/ node tests/birthdays.cjs`.
+
+### Edición navideña temporal 2026
+
+`js/christmas-theme.js`, cargado antes de los estilos, activa exclusivamente los adornos entre el 1/12/2026 a las 00:00 y el 2/1/2027 a las 00:00 de Argentina (UTC−3). Incluye todo el 1 de enero; no vuelve a activarse la Navidad siguiente. Al finalizar, elimina el atributo `data-christmas` y todas las reglas temporales dejan de aplicarse, recuperando el diseño habitual sin otra publicación.
+
+El reloj se vuelve a comprobar con los datos del servidor, al retomar la pestaña y al recuperar el foco. Un temporizador respeta la medianoche de corte si la página quedó abierta. No depende de una actualización de Apps Script. La guirnalda es un único WebP de 114 KB compartido por cabecera y adornos; fuera del período no se descarga. Las luces respetan la preferencia de reducir movimiento.
+
+Los estilos están aislados en `css/christmas.css`; se compilan con `node scripts/build-styles.cjs`. Pruebas: `node --test tests/christmas-theme.test.cjs` y `CHIQUI_TEST_URL=http://127.0.0.1:8114/ node tests/christmas-theme.cjs`. Verifican bordes del calendario argentino, regreso automático sin recargar, cuatro anchos, navegación y ausencia de escrituras en el torneo.
