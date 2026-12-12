@@ -83,26 +83,46 @@
     const h=rows[at],col=a=>headerIndex(h,a),ix={match:col(['matchnumber']),white:col(['whitegoals']),black:col(['blackgoals']),winner:col(['winner']),played:col(['played']),updated:col(['updatedat'])};
     return rows.slice(at+1).map(r=>({matchNumber:number(r[ix.match]),whiteGoals:number(r[ix.white]),blackGoals:number(r[ix.black]),winner:clean(r[ix.winner]),played:['true','si','sí','1'].includes(key(r[ix.played])),updatedAt:clean(r[ix.updated])})).filter(x=>x.matchNumber>0);
   }
-  async function readState(){
+  function readState(){
     const api=String(window.CHIQUI_CONFIG.goalsApiUrl||'').trim();
-    if(!api)throw new Error('Falta configurar Google Apps Script');
-    const started=Date.now(),deadline=45000;let directError=null;
-    if(typeof fetch==='function'&&typeof AbortController==='function'){
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
-      try{
-        const response=await fetch(api+'?mode=state&t='+Date.now(),{method:'GET',credentials:'omit',cache:'no-store',signal:controller.signal});
-        if(!response.ok)throw new Error('Google Apps Script respondió con HTTP '+response.status);
-        return await response.json();
-      }catch(error){
-        // Some browser/proxy routes reject ContentService redirects; keep JSONP as a fallback.
-        directError=error.message;
-      }finally{clearTimeout(timer)}
-    }
-    try{return await readStateJsonp(api,Math.max(1,deadline-(Date.now()-started)))}
-    catch(error){throw new Error(error.message+(directError?' Detalle de la consulta JSON: '+directError:''))}
+    if(!api)return Promise.reject(new Error('Falta configurar Google Apps Script'));
+    const canFetch=typeof fetch==='function'&&typeof AbortController==='function',storageKey='chiqui_state_transport_v1';
+    let preferred='json';try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved?.api===api&&Date.now()-saved.at<86400000&&['json','jsonp'].includes(saved.transport))preferred=saved.transport}catch{}
+    if(!canFetch)preferred='jsonp';
+    return new Promise((resolve,reject)=>{
+      const started=Date.now(),controller=canFetch?new AbortController():null,errors={},begun=new Set();let settled=false,scriptRequest=null,hedge=null;
+      const detail=error=>new Error(error.message+(errors.json&&error!==errors.json?' Detalle de la consulta JSON: '+errors.json.message:''));
+      const finish=(error,value,transport)=>{
+        if(settled)return;settled=true;clearTimeout(deadline);clearTimeout(hedge);controller?.abort();scriptRequest?.cancel();
+        if(error){reject(detail(error));return}
+        if(value&&typeof value==='object'&&value.ok!==false)try{localStorage.setItem(storageKey,JSON.stringify({api,transport,at:Date.now()}))}catch{}
+        resolve(value);
+      };
+      const deadline=setTimeout(()=>finish(new Error('Google Apps Script no respondió en 45 segundos. Tocá Reintentar para volver a cargar el torneo.')),45000);
+      function failed(transport,error){
+        if(settled)return;errors[transport]=error;const other=transport==='json'?'jsonp':'json';
+        if((other==='jsonp'||canFetch)&&!begun.has(other)){start(other);return}
+        if(errors.jsonp&&(!canFetch||errors.json))finish(errors.jsonp);
+      }
+      function start(transport){
+        if(settled||begun.has(transport))return;begun.add(transport);
+        if(transport==='jsonp'){
+          scriptRequest=readStateJsonp(api,Math.max(1,45000-(Date.now()-started)));
+          scriptRequest.then(value=>finish(null,value,'jsonp'),error=>failed('jsonp',error));return;
+        }
+        (async()=>{try{
+          const response=await fetch(api+'?mode=state&t='+Date.now(),{method:'GET',credentials:'omit',cache:'no-store',signal:controller.signal});
+          if(!response.ok)throw new Error('Google Apps Script respondió con HTTP '+response.status);
+          finish(null,await response.json(),'json');
+        }catch(error){failed('json',error)}})();
+      }
+      start(preferred);
+      // A slow connection must not hold the working route hostage for 20 seconds.
+      if(canFetch&&!settled)hedge=setTimeout(()=>start(preferred==='json'?'jsonp':'json'),4000);
+    });
   }
   function readStateJsonp(api,timeout){
-    return new Promise((resolve,reject)=>{
+    let cancel;const promise=new Promise((resolve,reject)=>{
       const callback='__chiquiState'+Date.now()+Math.random().toString(36).slice(2),script=document.createElement('script');
       let settled=false;
       const finish=(error,value)=>{
@@ -113,6 +133,7 @@
         setTimeout(()=>{delete window[callback]},60000);
         error?reject(error):resolve(value);
       };
+      cancel=()=>finish(new Error('Consulta alternativa cancelada'));
       window[callback]=payload=>finish(null,payload);
       script.onerror=()=>finish(new Error('No se pudo conectar con Google Apps Script. Probá con datos móviles o una red que permita acceder a Google.'));
       script.onload=()=>{if(!settled)finish(new Error('Google Apps Script respondió sin los datos del torneo. Revisá el acceso y la implementación de la aplicación web.'))};
@@ -120,6 +141,7 @@
       script.src=api+'?mode=state&callback='+encodeURIComponent(callback)+'&t='+Date.now();
       document.head.appendChild(script);
     });
+    promise.cancel=()=>cancel?.();return promise;
   }
   const array=value=>{if(Array.isArray(value))return value;if(typeof value==='string'){try{return JSON.parse(value)}catch{return[]}}return[]};
   function uniqueNames(values){
