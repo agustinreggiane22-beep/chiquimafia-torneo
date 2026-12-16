@@ -32,3 +32,13 @@ La fundación SQL cubre identidades vinculadas, pertenencia al torneo, roles, pa
 Primero se usa un partido de prueba con algunas cuentas, comprobando acceso, privacidad, entradas simultáneas y cierre. Luego se importa una copia y se comparan jugadores, partidos, goles, asistencias, sanciones, desafíos, premios y temporadas con el historial actual. Las calificaciones empiezan cuando se activa el sistema; no se inventan notas de partidos antiguos.
 
 La aplicación web conectada sirve para validar el funcionamiento. Después se prepara la app móvil y la distribución en App Store y Google Play mediante las cuentas del organizador y la revisión de las tiendas.
+
+## Demo de experiencia CMC (versión 4)
+
+La demo aislada en `demos/cmc-calificaciones/` ahora incluye inicio con tarjetas, cinco accesos inferiores, calendario navegable, disponibilidad local, estadísticas, vitrina de premios y perfil con fotografía. La ficha del jugador muestra números e historial ilustrativos. El equipo ideal reúne un solo ocho de ambos lados, por notas y formación 1–3–2–2. El selector usa las posiciones ilustrativas del plantel inicial; los suplentes que entran por rotación aún necesitan una posición registrada para integrar ese equipo. Las posiciones reales y el criterio de desempate del último cupo se definirán al conectar los datos; el desempate alfabético actual es solo una regla estable de la demo.
+
+Los votos y las fotos siguen guardándose exclusivamente en el navegador. La selección de identidad no sustituye autenticación. El cumpleaños de muestra no representa la fecha actual ni publica fechas de nacimiento. Los horarios, partidos de clubes y premios están rotulados como ejemplos: no existe una conexión de noticias ni de resultados deportivos. Los datos históricos incluyen enlace a su fuente FIFA/IFAB. Las preferencias de avisos son locales y no solicitan permisos ni generan notificaciones. Las alertas reales requieren una fuente deportiva y un servicio de notificaciones con consentimiento del usuario.
+
+La animación de inicio se retira al estar lista la interfaz, sin agregar una espera artificial. Se puede reproducir voluntariamente durante un segundo y respeta la preferencia de movimiento reducido. No hay librerías de animación, fuentes externas ni consultas deportivas al abrir la demo. La aplicación principal y Google Apps Script no se modifican.
+
+Verificación: `node --test tests/*.test.cjs`, `node tests/cmc-ratings.cjs`, `node tests/cmc-profiles-captains.cjs` y `node tests/cmc-experience.cjs` (Playwright y Chromium disponibles).
