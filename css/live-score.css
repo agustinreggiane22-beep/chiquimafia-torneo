@@ -105,3 +105,6 @@
 /* The recorder fills every viewport; fullscreen is optional browser chrome removal. */
 #liveFullscreen { flex:0 0 46px; min-width:46px; background:#253b4d; color:#d5effb; font-size:25px; line-height:1; padding:8px; }
 #liveFullscreen[hidden] { display:none; }
+
+#liveGoalHistory .live-remove-goal{color:#a12b35;border:1px solid #e1bec4;background:#fff2f4}#liveGoalHistory .live-goal-assignment{min-height:40px;min-width:0;max-width:100%;font-size:12px}#liveAssistCancel{background:transparent;border:1px solid #a0b2bf;color:inherit}
+#liveGoalHistory li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#liveGoalHistory li>span{grid-column:1/-1}#liveGoalHistory button{min-width:0;min-height:42px;font-size:12px;padding:9px 7px}#liveGoalHistory .live-remove-goal{grid-column:1/-1}#liveAssistChoices button[aria-pressed=true]{outline:2px solid #d2b25a;outline-offset:-2px}

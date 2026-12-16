@@ -43,7 +43,7 @@
   }
   if(shared?.active())shared.updateStatus();
   const last=draft?.events.at(-1);$('#liveLastGoal').textContent=last?`Último gol: ${last.player||'sin identificar'} · ${last.team==='white'?'Claro':'Oscuro'}${last.assist?' · Pase: '+last.assist:''}`:'Tocá al jugador que hizo el gol.';
-  $('#liveGoalHistory').innerHTML=draft?.events.length?[...draft.events].reverse().map((e,i)=>`<li><span>${draft.events.length-i}. ${esc(e.player||'Sin identificar')} · ${e.team==='white'?'Claro':'Oscuro'}${ChiquiGoals.supportsAssists()?`<small>Pase: ${esc(e.assist||(e.assistDecision==='none'?'Sin asistencia':'Pendiente'))}</small>`:''}</span>${e.player&&!draft.published&&(ChiquiGoals.supportsAssists())?`<button type="button" data-assist-event="${esc(e.id)}">${e.assist||e.assistDecision==='none'?'Editar pase':'Agregar pase'}</button>`:''}${!e.player&&!draft.published&&ChiquiGoals.supportsVoting()?`<select class="live-goal-assignment" data-assign-event="${esc(e.id)}" aria-label="Asignar jugador al gol ${draft.events.length-i}"><option value="">Asignar goleador</option>${draft[e.team].map((p,index)=>`<option value="${index}">${esc(p)}</option>`).join('')}</select>`:''}</li>`).join(''):'<li>Todavía no se anotaron goles.</li>';
+  $('#liveGoalHistory').innerHTML=draft?.events.length?[...draft.events].reverse().map((e,i)=>`<li><span>${draft.events.length-i}. ${esc(e.player||'Sin identificar')} · ${e.team==='white'?'Claro':'Oscuro'}${ChiquiGoals.supportsAssists()?`<small>Pase: ${esc(e.assist||(e.assistDecision==='none'?'Sin asistencia registrada':'No identificada'))}</small>`:''}</span>${e.player&&!draft.published&&(ChiquiGoals.supportsAssists())?`<button type="button" data-assist-event="${esc(e.id)}">${e.assist||e.assistDecision==='none'?'Editar pase':'Agregar pase'}</button>`:''}${!draft.published&&ChiquiGoals.supportsVoting()?`<select class="live-goal-assignment" data-assign-event="${esc(e.id)}" aria-label="${e.player?'Corregir goleador del':'Asignar jugador al'} gol ${draft.events.length-i}"><option value="">${e.player?'Cambiar goleador':'Asignar goleador'}</option>${draft[e.team].map((p,index)=>`<option value="${index}"${p===e.player?' selected':''}>${esc(p)}</option>`).join('')}</select>`:''}${!draft.published?`<button type="button" class="live-remove-goal" data-remove-event="${esc(e.id)}" aria-label="Eliminar gol ${draft.events.length-i} de ${esc(e.player||'sin identificar')}">Eliminar gol</button>`:''}</li>`).join(''):'<li>Todavía no se anotaron goles.</li>';
  }
  function loadSelected(){
   assistEvent=null;$('#liveAssistPanel').hidden=true;
@@ -90,16 +90,16 @@
   if(!authorized()||!draft||draft.published||!ChiquiGoals.supportsAssists())return;
   const goal=draft.events.find(e=>e.id===id);if(!goal?.player)return;assistEvent=id;
   $('#liveAssistTitle').textContent='Gol de '+goal.player+' · ¿Quién dio el pase?';
-  $('#liveAssistChoices').innerHTML=draft[goal.team].filter(p=>ChiquiSheets.key(p)!==ChiquiSheets.key(goal.player)).map((p,index)=>`<button type="button" data-assist-index="${index}">${esc(p)}</button>`).join('');
+  $('#liveAssistChoices').innerHTML=draft[goal.team].filter(p=>ChiquiSheets.key(p)!==ChiquiSheets.key(goal.player)).map((p,index)=>`<button type="button" data-assist-index="${index}" aria-pressed="${p===goal.assist}">${esc(p)}</button>`).join('');
   $('#liveAssistPanel').hidden=false;$('#liveAssistPanel').scrollIntoView({block:'nearest'});
  }
- function assignAssist(player){
+ function assignAssist(player,decision='none'){
   if(!authorized()||!draft||draft.published||!assistEvent)return;
   try{const latest=read(current)||draft,goal=latest.events.find(e=>e.id===assistEvent);if(!goal||latest.published)return;
    if(player&&(!latest[goal.team].includes(player)||ChiquiSheets.key(player)===ChiquiSheets.key(goal.player)))throw new Error('Pase inválido');
    if(shared?.active())shared.enqueue({type:'assist',eventId:goal.id,expectedRevision:goal.revision,player:player||null});
-   else save({...latest,events:latest.events.map(e=>e.id===goal.id?{...e,assist:player||null,assistDecision:player?'assigned':'none'}:e)});
-   assistEvent=null;$('#liveAssistPanel').hidden=true;render();message(player?'Pase de '+player+' guardado.':'Gol guardado sin asistencia.');
+   else save({...latest,events:latest.events.map(e=>e.id===goal.id?{...e,assist:player||null,assistDecision:player?'assigned':decision}:e)});
+   assistEvent=null;$('#liveAssistPanel').hidden=true;render();message(player?'Pase de '+player+' guardado.':decision==='pending'?'Gol guardado sin asignar asistencia. Podés publicarlo así o completar el pase después.':'Gol guardado sin asistencia.');
   }catch(error){message(errorText(error),true)}
  }
  function add(team,player){
@@ -153,15 +153,26 @@
   const totals=score(saved);if(totals.white!==whiteGoals||totals.black!==blackGoals)throw new Error('El resultado no coincide con tus anotaciones. Corregí los goles desde el marcador en vivo y volvé a revisar.');
   const rows=new Map();saved.events.forEach(e=>{const id=e.team+'\u0000'+ChiquiSheets.key(e.player),row=rows.get(id)||{player:e.player,team:e.team,goals:0};row.goals++;rows.set(id,row)});return [...rows.values()];
  }
- $('#liveGoalHistory').addEventListener('change',e=>{const select=e.target.closest('select[data-assign-event]');if(!select||!authorized()||!draft||draft.published||select.value==='')return;try{const latest=read(current)||draft,goal=latest.events.find(x=>x.id===select.dataset.assignEvent);if(!goal||latest.published)return;const player=latest[goal.team][Number(select.value)];if(!player)return;if(shared?.active())shared.enqueue({type:'assign',eventId:goal.id,expectedRevision:goal.revision,player});else save({...latest,events:latest.events.map(x=>x.id===goal.id?{...x,player,assist:x.assist===player?null:x.assist,assistDecision:x.assist===player?'pending':x.assistDecision}:x)});message('Goleador asignado y guardado.');render()}catch(error){message(errorText(error),true)}});
+ $('#liveGoalHistory').addEventListener('change',e=>{const select=e.target.closest('select[data-assign-event]');if(!select||!authorized()||!draft||draft.published||select.value==='')return;try{const latest=read(current)||draft,goal=latest.events.find(x=>x.id===select.dataset.assignEvent);if(!goal||latest.published)return;const player=latest[goal.team][Number(select.value)];if(!player)return;if(shared?.active())shared.enqueue({type:'assign',eventId:goal.id,expectedRevision:goal.revision,player});else save({...latest,events:latest.events.map(x=>x.id===goal.id?{...x,player,assist:x.assist===player?null:x.assist,assistDecision:x.assist===player?'pending':x.assistDecision}:x)});assistEvent=null;$('#liveAssistPanel').hidden=true;message('Goleador asignado y guardado.');render()}catch(error){message(errorText(error),true)}});
  function goalEventsForResult(match,whiteGoals,blackGoals){
   if(!ChiquiGoals.supportsAssists())return null;
   scorersForResult(match,whiteGoals,blackGoals);const saved=read(match);return saved?JSON.parse(JSON.stringify(saved.events)):null;
  }
  $('#liveAssistChoices').addEventListener('click',e=>{const button=e.target.closest('[data-assist-index]'),goal=draft?.events.find(x=>x.id===assistEvent);if(!button||!goal)return;const candidates=draft[goal.team].filter(p=>ChiquiSheets.key(p)!==ChiquiSheets.key(goal.player));assignAssist(candidates[Number(button.dataset.assistIndex)])});
  $('#liveSoloGoal').addEventListener('click',()=>assignAssist(null));
- $('#liveAssistLater').addEventListener('click',()=>{assistEvent=null;$('#liveAssistPanel').hidden=true;message('El gol sigue guardado. Podés agregar el pase después desde Opciones del partido.')});
- $('#liveGoalHistory').addEventListener('click',e=>{const button=e.target.closest('[data-assist-event]');if(button)chooseAssist(button.dataset.assistEvent)});
+ $('#liveAssistLater').addEventListener('click',()=>assignAssist(null,'pending'));
+ $('#liveAssistCancel').addEventListener('click',()=>{assistEvent=null;$('#liveAssistPanel').hidden=true;message('El gol sigue guardado. La asistencia no se modificó.')});
+ $('#liveGoalHistory').addEventListener('click',e=>{
+  const remove=e.target.closest('[data-remove-event]');if(remove){
+   if(!authorized()||!draft||draft.published)return;
+   try{const latest=read(current)||draft,goal=latest.events.find(item=>item.id===remove.dataset.removeEvent);if(!goal||latest.published)return;
+    if(!confirm('¿Eliminar este gol de '+(goal.player||'sin identificar')+' y su asistencia?'))return;
+    if(shared?.active())shared.enqueue({type:'remove',eventId:goal.id,expectedRevision:goal.revision});else save({...latest,events:latest.events.filter(item=>item.id!==goal.id)});
+    if(assistEvent===goal.id){assistEvent=null;$('#liveAssistPanel').hidden=true}render();message('Gol y asistencia eliminados de las anotaciones.');
+   }catch(error){message(errorText(error),true)}return;
+  }
+  const button=e.target.closest('[data-assist-event]');if(button)chooseAssist(button.dataset.assistEvent);
+ });
  window.addEventListener('online',render);window.addEventListener('offline',render);
  function applySharedSnapshot(snapshot){
   current=matches.find(m=>m.number===snapshot.matchNumber)||{number:snapshot.matchNumber,date:snapshot.date,white:snapshot.white,black:snapshot.black,played:false};

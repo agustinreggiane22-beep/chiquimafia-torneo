@@ -247,3 +247,11 @@ En Administrador → equipos → Editar jugadores y posiciones, cada fila ofrece
 La lectura pública intenta primero la última conexión que funcionó para esa URL (preferencia válida durante 24 horas). Si no responde en cuatro segundos, prueba la otra vía JSON/JSONP y toma la primera respuesta, cancelando la espera restante y conservando el límite total de 45 segundos. Los fallos de una vía prueban la otra inmediatamente; los errores de aplicación se conservan. No se cachean datos del torneo en esta preferencia, ni PIN, ni escrituras; los resultados se consultan de nuevo.
 
 Los partidos, caja y estado de temporada se muestran antes de esperar declaraciones antiguas de goles y estadísticas. El premio del último partido utiliza el registro oficial cuando existe y evita consultar declaraciones antiguas para ese resumen. El indicador continúa en Actualizando estadísticas hasta terminar. Pruebas de transporte: `node --test tests/sheets-loading.test.cjs`; flujo con Google simulado: `CHIQUI_TEST_URL=http://127.0.0.1:8120/ node tests/loading-speed.cjs`. En esta simulación se verificó una conexión JSON detenida, respaldo alrededor de cuatro segundos y preferencia en la visita siguiente. No representa una medición del tiempo del servidor real de Google.
+
+### Anotador: asistencia opcional y correcciones
+
+“No sé quién asistió” elimina un pase seleccionado por error y deja el gol sin asistencia asignada. “Sin asistencia · Jugada individual” registra que no se acredita pase; “Volver sin cambiar el pase” cancela la edición conservando lo anterior. El historial permite corregir goleadores y eliminar un gol específico con su pase. Los goles sin pase identificado se pueden publicar; no otorgan asistencias. La sincronización compartida conserva el formato compatible de pase no registrado y sigue sin inventar un asistidor.
+
+Verificación: `CHIQUI_TEST_URL=http://127.0.0.1:8120/ node tests/recorder-corrections.cjs`, `tests/assists-flow.cjs`, `tests/shared-score-flow.cjs` y `tests/live-score-landscape.cjs`. Incluye corrección sin conexión, persistencia, publicación, capitanes/MVP conservados por las reglas existentes y sincronización de dos celulares con el backend simulado.
+
+La propuesta de producto móvil está en `docs/CMC-APP-PROPUESTA.md`; no implica que la app o las calificaciones ya estén implementadas.
