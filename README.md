@@ -255,3 +255,15 @@ Los partidos, caja y estado de temporada se muestran antes de esperar declaracio
 Verificación: `CHIQUI_TEST_URL=http://127.0.0.1:8120/ node tests/recorder-corrections.cjs`, `tests/assists-flow.cjs`, `tests/shared-score-flow.cjs` y `tests/live-score-landscape.cjs`. Incluye corrección sin conexión, persistencia, publicación, capitanes/MVP conservados por las reglas existentes y sincronización de dos celulares con el backend simulado.
 
 La propuesta de producto móvil está en `docs/CMC-APP-PROPUESTA.md`; no implica que la app o las calificaciones ya estén implementadas.
+
+### CMC: demo de calificaciones y alineaciones
+
+`demos/cmc-calificaciones/` es una vista independiente inspirada en las referencias de alineaciones y tarjetas estadísticas. Usa únicamente fuentes y archivos locales; no importa la configuración de Google, no consulta el backend y no registra votos reales. La página principal conserva su funcionamiento.
+
+En «Probar como jugador» se simulan el perfil y un formato 8v8 o 9v9. La cancha distribuye ambos equipos en 1–3–2–2 o 1–3–3–2; las posiciones, notas iniciales y estadísticas son ilustrativas. Usa iniciales y camisetas de ejemplo, no fotos de personas. Cada nota inicial representa cinco valoraciones ficticias para mostrar los promedios; los votos locales válidos se añaden a esa base. La media se calcula de forma aritmética y se muestra con un decimal.
+
+Cada identidad de prueba debe calificar de 1 a 10 a todos sus compañeros, excluyéndose y sin puntuar rivales. La demo admite pasos de 0,5; los decimales de la media no requieren cambiar esa escala. Luego se habilita el MVP entre participantes de ambos equipos, excluido el propio votante, y se confirma el paquete completo. Un voto por identidad y formato; los borradores y votos se guardan localmente y pueden borrarse individualmente desde la pantalla de confirmación. Cambiar el formato no borra la prueba del otro formato. Las tarjetas estadísticas muestran Top 3, «Ver todos» y filtros por posición.
+
+Es una simulación de interfaz, no un sistema de identidad o autorización: el selector de jugador permite ensayar varios roles y el almacenamiento local es editable por su propietario. Antes de activarlo en el torneo se necesita validar identidad, pertenencia al equipo, notas completas, exclusiones, duplicados y plazo en servidor; la consulta pública debe devolver únicamente agregados y la consulta de votos individuales debe exigir rol admin. La demo no activa calificaciones, premios, MMR, cierres de votación ni cambios de puntuación en el torneo real.
+
+Validación: `node --test tests/cmc-ratings.test.cjs` y `CHIQUI_TEST_URL=http://127.0.0.1:8120/ node tests/cmc-ratings.cjs`. Verifica formaciones, compañeros elegibles, medias, notas inválidas, ausencia de valoración propia/rival, MVP propio bloqueado, paquete completo, borradores y recarga, un voto por formato, reinicio individual, fichas con agregados, filtros, cinco anchos y ausencia de escrituras o llamadas externas.
