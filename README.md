@@ -277,3 +277,9 @@ Los dos suplentes de ejemplo aparecen opcionalmente. «No jugó» no lo incluye 
 «Mi perfil» permite elegir una imagen propia, normalizada localmente a 256×256 y guardada como imagen rasterizada en el navegador. Se refleja en campo, capitanes, fichas, calificaciones, MVP y estadísticas. Puede quitarse; archivos inválidos conservan la foto anterior. Las URL guardadas se validan y no se aceptan direcciones remotas. La edición de otra ficha queda bloqueada en la interfaz; esto no sustituye autenticación, permisos de servidor ni almacenamiento remoto para la versión real. Los promedios y votos de la demo continúan siendo locales.
 
 Prueba adicional: `CHIQUI_TEST_URL=http://127.0.0.1:8120/ node tests/cmc-profiles-captains.cjs`, que incluye sorteo persistente, desafío, perfil propio y ajeno, carga normalizada, errores de formato, recarga, eliminación, participantes adicionales, no participación, bloqueo tras votar, reinicio y cinco tamaños de pantalla. No se suben imágenes ni se consulta Google.
+
+### Próximo paso: beta web conectada de CMC
+
+La guía para el organizador está en `docs/CMC-SIGUIENTES-PASOS.md`. La fundación de Supabase en `backend/supabase/` incluye esquema, políticas de filas y funciones de votación con validación en servidor, más pruebas con PostgreSQL local/PGlite. No se ha creado ni conectado un proyecto externo, no se han importado datos reales y todavía falta la beta con autenticación y el flujo completo del torneo. Solo se requerirán URL y clave publicable para el cliente; no contraseñas de base ni claves secretas.
+
+La demo contempla ambos casos del suplente: rotación (jugaron ambos) o reemplazo (el ausente no participa). En el segundo caso hereda el lugar en cancha y el ausente queda fuera de notas, presencia y MVP. Las pruebas permanecen locales.

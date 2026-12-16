@@ -1,0 +1,7 @@
+{
+  "name": "cmc-database-foundation",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": { "test": "node ../../tests/cmc-database.cjs" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.3" }
+}

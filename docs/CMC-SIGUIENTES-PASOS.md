@@ -1,0 +1,34 @@
+# Cómo seguimos con CMC
+
+La demo ya permite probar la cancha, las calificaciones y el MVP. El paso siguiente es una **beta web conectada**, con cuentas reales y datos compartidos entre celulares. La base está preparada y probada localmente; la beta conectada todavía no está implementada.
+
+## Lo que hace el organizador ahora
+
+1. Entrar a https://supabase.com/ y crear una cuenta propia con correo o GitHub.
+2. Crear un proyecto nuevo, por ejemplo **cmc-pruebas**.
+3. Elegir una región cercana a Argentina; São Paulo/Brasil, si está disponible.
+4. Guardar en privado la contraseña de la base de datos y esperar a que el proyecto esté listo.
+5. Avisar que ya está creado. A continuación conectaremos la URL del proyecto y su clave **publicable**, con la configuración de cuentas y permisos.
+
+No hace falta compartir la contraseña de la base, contraseñas personales ni claves `service_role`/`secret`. Esas claves tienen privilegios distintos a la clave publicable que usa una web con autenticación.
+
+El SQL preparado está en [001_cmc_core.sql](../backend/supabase/001_cmc_core.sql). Primero se revisará y ejecutará sobre el proyecto nuevo de prueba; no apunta a la planilla ni al proyecto actual.
+
+## Trabajo siguiente en la beta
+
+- Registro, inicio y recuperación de cuenta.
+- Vinculación autorizada entre la cuenta y el jugador; una persona no podrá elegir otra identidad para votar como sí permite el simulador.
+- Perfil propio y foto compartida entre dispositivos mediante almacenamiento con permisos.
+- Partidos, equipos, capitanes y participantes reales: 16 lugares en cancha, hasta dos suplentes, con rotación o reemplazo.
+- Calificaciones completas y MVP enviados juntos, con validación del servidor.
+- Promedios visibles y revisión individual solo por admin.
+- Anotador y sincronización, publicación del resultado y reglas de puntos verificadas.
+- Evolución por fecha/mes; el MMR requiere su fórmula acordada antes de usarlo para equilibrar equipos.
+
+La fundación SQL cubre identidades vinculadas, pertenencia al torneo, roles, participantes y votación. Aún faltan la interfaz conectada, el almacenamiento de fotos, el flujo completo del resultado, premios, auditoría de correcciones y migración del historial. Un esquema de base de datos por sí solo no es la aplicación terminada.
+
+## Cómo hacemos la transición
+
+Primero se usa un partido de prueba con algunas cuentas, comprobando acceso, privacidad, entradas simultáneas y cierre. Luego se importa una copia y se comparan jugadores, partidos, goles, asistencias, sanciones, desafíos, premios y temporadas con el historial actual. Las calificaciones empiezan cuando se activa el sistema; no se inventan notas de partidos antiguos.
+
+La aplicación web conectada sirve para validar el funcionamiento. Después se prepara la app móvil y la distribución en App Store y Google Play mediante las cuentas del organizador y la revisión de las tiendas.

@@ -22,7 +22,15 @@
  }
  function average(values){return values.length?values.reduce((sum,n)=>sum+n,0)/values.length:null}
  function reserves(){return [{id:'reserve-maik',name:'Maik'},{id:'reserve-elias',name:'Elias'}]}
- function participants(appearances={}){return players().concat(reserves().filter(p=>['white','black'].includes(appearances[p.id])).map((p,index)=>({...p,team:appearances[p.id],role:'Suplente',played:true,onField:false,index:8+index})))}
+ function reserveEntry(value){if(typeof value==='string')return{team:['white','black'].includes(value)?value:'',mode:'rotation',replaces:''};return{team:['white','black'].includes(value?.team)?value.team:'',mode:value?.mode==='replacement'?'replacement':'rotation',replaces:typeof value?.replaces==='string'?value.replaces:''}}
+ function participants(appearances={}){
+  const starters=players(),added=[],replaced=new Set();
+  for(const reserve of reserves()){const entry=reserveEntry(appearances[reserve.id]);if(!entry.team)continue;
+   if(entry.mode==='replacement'){if(!entry.replaces)continue;const outgoing=starters.find(p=>p.id===entry.replaces&&p.team===entry.team);if(!outgoing||replaced.has(outgoing.id))throw Error('Elegí un reemplazo distinto y del mismo equipo.');replaced.add(outgoing.id);added.push({...outgoing,id:reserve.id,name:reserve.name,replaced:outgoing.id,played:true,onField:true});}
+   else added.push({...reserve,team:entry.team,role:'Suplente',played:true,onField:false,index:8+added.length});
+  }
+  return starters.filter(p=>!replaced.has(p.id)).concat(added);
+ }
  function chooseCaptains(roster,duel=null,random=Math.random){if(duel){for(const team of ['white','black'])if(!roster.some(p=>p.team===team&&p.id===duel[team]))throw Error('Cada capitán del duelo debe jugar en un equipo distinto.');return{white:duel.white,black:duel.black,source:'duel'}}const pair={source:'random'};for(const team of ['white','black']){const options=roster.filter(p=>p.team===team&&p.onField!==false);if(!options.length)throw Error('Falta un equipo.');pair[team]=options[Math.min(options.length-1,Math.floor(random()*options.length))].id}return pair}
- const api={participants,reserves,chooseCaptains,players,teammates,validNote,validate,aggregate,average,formations};if(typeof module==='object'&&module.exports)module.exports=api;else root.CMCRatings=api;
+ const api={reserveEntry,participants,reserves,chooseCaptains,players,teammates,validNote,validate,aggregate,average,formations};if(typeof module==='object'&&module.exports)module.exports=api;else root.CMCRatings=api;
 })(typeof window!=='undefined'?window:globalThis);
