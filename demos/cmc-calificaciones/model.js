@@ -1,9 +1,9 @@
 (function(root){
  'use strict';
  const source={white:['Gonza','AgusReggi','Valen','Lihuel','Diego','Nacho','Loria','Joaco','Maik'],black:['Nico','Axel','Lucho','Billo','Augusto','Kevin','Lauty','Matute','Elias']};
- const formations={8:[1,3,2,2],9:[1,3,3,2]};
+ const formations={8:[1,3,2,2]};
  const roles=['Arquero','Defensor','Volante','Delantero'];
- function players(size=8){if(!formations[size])throw Error('Formato inválido');return Object.entries(source).flatMap(([team,names])=>{let index=0;return formations[size].flatMap((count,line)=>Array.from({length:count},(_,col)=>{const i=index++;return{id:team+'-'+i,name:names[i],team,role:roles[line],line,col,count,index:i}}))})}
+ function players(size=8){if(!formations[size])throw Error('Formato inválido');return Object.entries(source).flatMap(([team,names])=>{let index=0;return formations[size].flatMap((count,line)=>Array.from({length:count},(_,col)=>{const i=index++;return{onField:true,played:true,id:team+'-'+i,name:names[i],team,role:roles[line],line,col,count,index:i}}))})}
  function teammates(roster,voter){const me=roster.find(p=>p.id===voter);return me?roster.filter(p=>p.team===me.team&&p.id!==me.id):[]}
  const validNote=value=>typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=10&&Number.isInteger(value*2);
  function validate(roster,voter,notes,mvp){
@@ -21,5 +21,8 @@
   return Object.fromEntries(Object.entries(result).map(([id,value])=>[id,{average:value.sum/value.count,count:value.count}]));
  }
  function average(values){return values.length?values.reduce((sum,n)=>sum+n,0)/values.length:null}
- const api={players,teammates,validNote,validate,aggregate,average,formations};if(typeof module==='object'&&module.exports)module.exports=api;else root.CMCRatings=api;
+ function reserves(){return [{id:'reserve-maik',name:'Maik'},{id:'reserve-elias',name:'Elias'}]}
+ function participants(appearances={}){return players().concat(reserves().filter(p=>['white','black'].includes(appearances[p.id])).map((p,index)=>({...p,team:appearances[p.id],role:'Suplente',played:true,onField:false,index:8+index})))}
+ function chooseCaptains(roster,duel=null,random=Math.random){if(duel){for(const team of ['white','black'])if(!roster.some(p=>p.team===team&&p.id===duel[team]))throw Error('Cada capitán del duelo debe jugar en un equipo distinto.');return{white:duel.white,black:duel.black,source:'duel'}}const pair={source:'random'};for(const team of ['white','black']){const options=roster.filter(p=>p.team===team&&p.onField!==false);if(!options.length)throw Error('Falta un equipo.');pair[team]=options[Math.min(options.length-1,Math.floor(random()*options.length))].id}return pair}
+ const api={participants,reserves,chooseCaptains,players,teammates,validNote,validate,aggregate,average,formations};if(typeof module==='object'&&module.exports)module.exports=api;else root.CMCRatings=api;
 })(typeof window!=='undefined'?window:globalThis);

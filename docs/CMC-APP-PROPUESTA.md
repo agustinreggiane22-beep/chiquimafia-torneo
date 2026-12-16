@@ -6,7 +6,7 @@ Estado: propuesta funcional para revisar. La app móvil y las calificaciones tod
 
 Aplicación para iOS y Android, publicada mediante las cuentas del organizador en App Store y Google Play. Interfaz de fútbol con navegación inferior, partido y formación como protagonistas, tarjetas legibles y operaciones rápidas. El diseño toma los videos como referencia; no se ha podido recorrer Fichazos directamente porque la conexión del entorno bloquea su dominio.
 
-La entidad principal es el torneo: temporada → fechas → participantes → equipos de esa fecha. Cada jugador pertenece al torneo, no a un equipo Claro/Oscuro permanente. La cantidad de jugadores por lado se configura para cada partido; la presentación de la formación se adapta a sus participantes.
+La entidad principal es el torneo: temporada → fechas → participantes → equipos de esa fecha. Cada jugador pertenece al torneo, no a un equipo Claro/Oscuro permanente. Cada fecha comienza con 16 jugadores, 8 por lado. Puede haber hasta dos suplentes: si entran durante el partido, se agregan a los participantes de la fecha sin quitar a quienes también jugaron. Estar disponible sin entrar no otorga presencia ni habilita valoraciones. La cancha muestra la formación inicial y los suplentes participantes se identifican aparte.
 
 ## Pantallas
 
@@ -58,3 +58,7 @@ No se ha creado una cuenta externa, migrado datos reales ni publicado una app m�
 5. Preparar nombre/ícono, capturas, ficha, política de privacidad y gestión de cuenta; publicar desde las cuentas de desarrollador Apple y Google del organizador. Ambas tiendas revisan la aplicación.
 
 Las cuentas de desarrollador y del backend serán necesarias para la distribución real. Las condiciones y cargos vigentes se verifican al crear esas cuentas; no hacen falta para revisar primero el prototipo.
+
+## Ajustes de la demo confirmados
+
+Capitanes al azar sin beneficio de puntos, o los dos rivales cuando hay duelo. El sorteo queda guardado; no se vuelve a sortear al recargar. Perfil propio con foto elegida por el usuario; en la demo se normaliza y conserva localmente y solo ese perfil ofrece edición. La versión real requiere vincular la identidad con el jugador y proteger el almacenamiento. El aspecto de cancha y votación incorpora fotos, cintas y acentos de color. La presencia de quienes ingresan como suplentes se calculará al publicar el resultado, aplicando las reglas oficiales también a su participación; la demo no crea ajustes de puntos reales.
