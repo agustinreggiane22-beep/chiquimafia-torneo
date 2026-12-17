@@ -52,3 +52,13 @@ Una barra superior muestra el marcador de ejemplo. En «Probar otros resultados 
 Los efectos de las tarjetas se prueban con resultados ilustrativos: hielo desde cinco goles de diferencia, piedra con victorias por uno o dos goles, combinación de colores en empate y llamas al activar una racha de muestra. Ese umbral visual no agrega una regla deportiva. No modifica puntos, notas, participantes ni resultados oficiales. El movimiento está acotado a los adornos y se desactiva con la preferencia de movimiento reducido del dispositivo.
 
 Comprobación adicional: `node tests/cmc-atmosphere.cjs` verifica selección de clubes, fotos de noticias, estados visuales, preferencias locales, marcador de muestra y tamaños de pantalla.
+
+### Demo 6: conservar la información del torneo
+
+El inicio incorpora la caja junto al progreso total y sus partidos restantes, un resumen Top 3 de la clasificación y accesos a tabla, caja, playoffs, reglamento y administración. La tabla individual incluye 18 jugadores de muestra, PJ, puntos y detalle opcional G/E/P, búsqueda por nombre, zona de los primeros ocho, perfil y destaque del propio jugador. La clasificación no utiliza las notas para calcular puntos.
+
+El saldo ilustrativo de $24.000 corresponde exclusivamente a dos partidos de muestra: 16 × $5.000 − $68.000 = $12.000 por partido. No representa ni reemplaza la caja real. La pantalla de movimientos es una maqueta; el sistema existente solo guarda un saldo manual. La adaptación posterior debe conservar el saldo, resultados, puntos, sanciones, desafíos, jugadores, cumpleaños, fotos, votos, cruces y archivo histórico reales antes de sustituir la web. Admin y reglamento mantienen enlaces a sus páginas existentes; no se conectaron funciones de escritura real desde esta demo.
+
+Los playoffs se presentan como pendientes hasta cerrar la fecha 18, con una proyección de sus cruces por posición. Se conserva la posibilidad de tercer puesto, presente en la administración original: si se programa ese partido, debe sumarse también al total (26 en lugar de los 25 del formato de muestra sin tercer puesto). No se eliminó ningún archivo ni función de la página original.
+
+Verificación específica: `node tests/cmc-standings.cjs` (tabla, filtros, móviles, navegación, caja, progreso y acceso a funciones originales).
