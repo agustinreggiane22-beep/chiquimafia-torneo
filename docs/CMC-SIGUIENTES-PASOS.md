@@ -140,3 +140,13 @@ Se agregaron tres ambientaciones elegibles desde Probar otros resultados y efect
 Los rayos usan un brillo lento, el confeti cae por los bordes y las ondas se desplazan dentro de la tarjeta. No se mueve el fondo de la página ni se produce un parpadeo rápido. Todos respetan movimiento reducido y se implementan con CSS/SVG locales. La elección se recuerda en el navegador junto al escenario de prueba.
 
 Validación: 110 pruebas unitarias; `tests/cmc-extra-effects.cjs` verifica las tres ambientaciones, prioridad manual/automática, persistencia, mismo marcador, cinco anchos, controles únicos y movimiento reducido. La regresión del resultado principal también sigue pasando.
+
+### Demo 16: avance animado y orden del inicio
+
+Se eliminó la barra pequeña del marcador. El inicio queda en el orden indicado: estado/avance de temporada, partido destacado (próximo o último según los datos), y una fila con resumen del último partido y caja. No se repite la tarjeta de avance junto al saldo.
+
+La línea tiene un brillo que recorre únicamente la porción completada. El valor real permanece en el elemento progress accesible y coincide con la anchura del indicador; no es una carga ficticia del 0 al 100 %. Al inicio sin partidos o al completar el torneo la animación se detiene. También se desactiva por movimiento reducido. El contador distingue fechas regulares y playoffs y no duplica números de partido.
+
+La simulación de En vivo se trasladó al encabezado de la tarjeta de resultado; ya no depende de la barra superior eliminada. El saldo y los resultados siguen siendo de ejemplo y no se modificó la página original.
+
+Verificación: `tests/cmc-progress-strip.cjs` comprueba orden, fila compartida, avance 2/25 = 8 %, límites 0/25 y 25/25, barra animada, reducido movimiento y simulación de vivo. También pasaron portada compacta, ambientaciones y regresión de efectos del resultado principal.
