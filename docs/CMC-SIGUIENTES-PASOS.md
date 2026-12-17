@@ -182,3 +182,11 @@ Los stickers tienen animación individual: pelota rebota/gira, estrella oscila, 
 Inicio muestra la mejor nota de la fecha actual de ejemplo, calculada desde el mismo promedio de las formaciones y la votación. Se incluyen todos los líderes empatados, con foto (o iniciales), nombre, nota y acceso a su ficha. El enlace Ver equipo de la fecha lleva a Estadísticas, donde sigue la formación de ocho. No se convierte la nota en puntos de la tabla.
 
 Verificación: tests/cmc-home-best.cjs cubre nota compartida, empate, navegación, tamaños y stickers/movimiento reducido. Regresiones de portada compacta, avance y fotos/tabla/calificaciones. Demo aislada; web original y datos reales intactos.
+
+### Demo 21: un único último partido compacto
+
+Se retiró el resultado grande del carrusel y su reemplazo grande cuando no hay próximo encuentro. El único resumen del último partido queda junto a Caja, con marcador, MVP (o En votación), goleador, mejor nota con foto y todos los empatados, y asistencias. La mejor nota dejó de tener una tarjeta separada para evitar otra repetición. El equipo completo continúa en Estadísticas.
+
+Hielo, fuego, piedras, rayos, confeti y ondas ahora usan el mismo motor sobre la tarjeta compacta. Los controles de prueba son únicos y permanecen en ella, incluso al cambiar entre inicio con/sin próximo partido. Se conserva la selección de efecto y el marcador de muestra tras recargar, sin modificar resultados reales.
+
+Validación: tests/cmc-featured-effects.cjs comprueba una sola tarjeta, cuatro reconocimientos, efectos, empate, vivo, persistencia, cinco anchos y ausencia de escrituras en fixtures. Regresiones de efectos extra, mejores notas empatadas, fotos/tabla/calificación, portada compacta y avance. Web original sin cambios.
