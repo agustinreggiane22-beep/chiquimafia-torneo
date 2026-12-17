@@ -92,3 +92,11 @@ Pruebas: `node tests/cmc-home-compact.cjs` comprueba ocho jugadores coincidentes
 Cada resumen del inicio tiene una identidad explícita: calendario y rojo para el próximo partido, bandera y blanco para el avance, billetera y dorado para la caja, cancha para el ocho ideal y podio para el Top 3. Los accesos se nombran Votar MVP, Premios y Mi perfil. Los encabezados del contenido deslizable dicen Noticias y partidos, Cumpleaños del equipo y ¿Sabías que…?, con iconos propios.
 
 Se aumentó la legibilidad de las etiquetas, del saldo y de los partidos restantes, manteniendo el diseño condensado. La caja vuelve a mostrar un acceso visible a sus movimientos, en lugar de depender de una zona de toque sin texto. Todos los símbolos son SVG locales y los cambios se limitan a HTML/CSS de la demo; no modifican datos ni puntuaciones. Se comprobaron la portada compacta en cinco anchos, la navegación general y las preferencias/efectos de los clubes.
+
+### Demo 11: paleta original y líderes por categoría
+
+La demo incorpora `web-palette.css`, una capa aislada con los colores verificados en `css/theme.css` y `css/page-background.css`: fondo azul marino, celeste y dorado, con tarjetas claras y texto azul. No se modificó la hoja de estilos ni los datos de la web original.
+
+Se quitó la navegación Clasificación/Estadísticas de la pantalla Estadísticas. La clasificación sigue disponible en Torneo. El Top 3 general del inicio se reemplazó por el N.º 1 de MVP, goles y asistencias, obtenido de los mismos valores y participantes que sus listados. Los empates comparten el destacado. Cada tarjeta abre su listado correspondiente y restablece el filtro de posiciones para que el valor sea comparable.
+
+Se conservaron el ocho ideal del inicio, el formato compacto y el contador/caja. Verificación: `node tests/cmc-home-leaders.cjs`, junto con portada compacta, clasificación y voto. Las pruebas comprueban la correspondencia entre destacados y listas, la ausencia de Clasificación en Estadísticas y cinco anchos de pantalla.
