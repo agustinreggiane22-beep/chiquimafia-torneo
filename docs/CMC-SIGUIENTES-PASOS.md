@@ -70,3 +70,11 @@ El fondo utiliza exclusivamente colores y líneas rojas, doradas y blancas, seg�
 El segundo acceso inferior ahora es Torneo y abre la clasificación. Tabla, Calendario y Playoffs comparten un encabezado y navegación interna; los enlaces directos previos siguen funcionando. Los primeros ocho están delimitados visualmente como zona de playoffs y el cuadro se confirma al cierre de la fecha 18. Se conservan la caja, el progreso y los partidos restantes, estadísticas, votos, noticias, perfil y accesos a las funciones originales.
 
 Verificación de navegación y tamaños: `node tests/cmc-tournament-hub.cjs`, además de las pruebas de experiencia y clasificación actualizadas para la nueva barra inferior.
+
+### Demo 8: tabla compacta con novedades y evolución
+
+La tabla reúne las filas en un único panel con encabezado, zona de los ocho clasificados, PJ/G/E/P y puntos. Conserva flechas de movimiento junto al nombre y marcas de goleador, MVP, asistencias y campeón anterior. Las flechas se calculan comparando las dos clasificaciones de ejemplo, sin depender de notas ni de una cifra inventada por jugador. Los iconos tienen etiquetas y una leyenda; el MVP indicado es el último confirmado de muestra, no un cierre anticipado del voto actual.
+
+El botón Gráfico abre un panel inferior con posiciones por fecha, selección de jugador, comparación de dos jugadores, navegación entre fechas y línea del puesto 8. Solo muestra los dos cortes disponibles de muestra. Los puntos, la tabla y el gráfico usan el mismo cálculo. `standingsAtRound` y `rankHistory` son funciones de datos de demo, no una migración ni lectura de las tablas reales.
+
+Verificación: pruebas unitarias de consistencia de posiciones y puntos y `node tests/cmc-ranking-chart.cjs` (flechas, insignias, anchos desde 320 px, gráfica, comparación y cierre con teclado).
