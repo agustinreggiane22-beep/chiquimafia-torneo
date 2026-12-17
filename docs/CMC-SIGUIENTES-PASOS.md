@@ -42,3 +42,13 @@ Los votos y las fotos siguen guardándose exclusivamente en el navegador. La sel
 La animación de inicio se retira al estar lista la interfaz, sin agregar una espera artificial. Se puede reproducir voluntariamente durante un segundo y respeta la preferencia de movimiento reducido. No hay librerías de animación, fuentes externas ni consultas deportivas al abrir la demo. La aplicación principal y Google Apps Script no se modifican.
 
 Verificación: `node --test tests/*.test.cjs`, `node tests/cmc-ratings.cjs`, `node tests/cmc-profiles-captains.cjs` y `node tests/cmc-experience.cjs` (Playwright y Chromium disponibles).
+
+### Demo visual 5: Tu fútbol y avance del torneo
+
+La tarjeta compacta permite seguir varios clubes, alternar entre Partidos y Noticias y abrir una sección completa sin cargar el inicio con un listado de noticias. Independiente y Barcelona son la selección inicial para nuevos visitantes. Las preferencias anteriores de un club siguen siendo compatibles. La imagen de noticias usa una fotografía local de Messi como archivo ilustrativo, expresamente rotulada; no corresponde a los clubes ni es una noticia actual. No se consultan proveedores deportivos ni se envían avisos.
+
+Una barra superior muestra el marcador de ejemplo. En «Probar otros resultados y efectos» se puede simular su estado En vivo, sin emitir eventos ni resultados reales. El inicio muestra también la progresión total de 25 partidos: 18 fechas, cuatro cuartos jugados por separado, dos semifinales y una final. El contador de muestra parte de dos partidos completados. Hay pruebas de las transiciones hasta el fin del torneo.
+
+Los efectos de las tarjetas se prueban con resultados ilustrativos: hielo desde cinco goles de diferencia, piedra con victorias por uno o dos goles, combinación de colores en empate y llamas al activar una racha de muestra. Ese umbral visual no agrega una regla deportiva. No modifica puntos, notas, participantes ni resultados oficiales. El movimiento está acotado a los adornos y se desactiva con la preferencia de movimiento reducido del dispositivo.
+
+Comprobación adicional: `node tests/cmc-atmosphere.cjs` verifica selección de clubes, fotos de noticias, estados visuales, preferencias locales, marcador de muestra y tamaños de pantalla.
