@@ -100,3 +100,15 @@ La demo incorpora `web-palette.css`, una capa aislada con los colores verificado
 Se quitó la navegación Clasificación/Estadísticas de la pantalla Estadísticas. La clasificación sigue disponible en Torneo. El Top 3 general del inicio se reemplazó por el N.º 1 de MVP, goles y asistencias, obtenido de los mismos valores y participantes que sus listados. Los empates comparten el destacado. Cada tarjeta abre su listado correspondiente y restablece el filtro de posiciones para que el valor sea comparable.
 
 Se conservaron el ocho ideal del inicio, el formato compacto y el contador/caja. Verificación: `node tests/cmc-home-leaders.cjs`, junto con portada compacta, clasificación y voto. Las pruebas comprueban la correspondencia entre destacados y listas, la ausencia de Clasificación en Estadísticas y cinco anchos de pantalla.
+
+### Demo 12: funciones originales dentro del diseño CMC
+
+El equipo de la fecha y los líderes salen del inicio y se reúnen arriba de Estadísticas. La sección contiene destacados Top 1 de goles, MVP, asistencias y racha, un líder general, el ocho ideal compacto, su formación completa opcional y listados Top 5 con barras. La información se adapta al diseño limpio de la demo; no se copian las texturas de los afiches originales.
+
+En Torneo/Calendario se agregan tarjetas de fechas jugadas y próximas con planteles, resultado, premios y el desafío de ejemplo cuando se eligen capitanes por duelo. Las tarjetas distinguen Claro/Oscuro con colores y tipografía de la app, sin fondos de afiches. Las fotos son las locales de la demo. El MVP de la fecha actual sigue «En votación»; el primer partido tiene un premio cerrado ilustrativo.
+
+`featuredMatch` elige el próximo encuentro y, si no hay ninguno pendiente, el último jugado. Bajo Más se puede simular el inicio sin próximo partido: se muestra el resultado arriba y se oculta su repetición del carrusel. Ese control no borra fechas ni escribe en el torneo real.
+
+Las capturas de la web original se usaron como referencia de información y funciones, manteniendo la paleta azul, celeste y dorada y las tarjetas del prototipo. Los datos siguen siendo de ejemplo, sin copiar cifras de capturas al sistema real.
+
+Validación: 106 pruebas unitarias; `tests/cmc-restored-sections.cjs` cubre estructura de estadísticas, Top 5, fallback del último partido, historial, MVP pendiente/cerrado, desafíos y anchos móviles. También pasaron la votación, experiencia, clasificación y las pruebas actualizadas del inicio y destacados.

@@ -1,8 +1,8 @@
 (function(root){
  'use strict';
  const fixtures=[
-  {id:'demo-1',date:'2027-03-06',number:1,time:'17:00',played:true,white:12,black:9},
-  {id:'demo-2',date:'2027-03-13',number:2,time:'17:00',played:true,white:14,black:20,current:true},
+  {id:'demo-1',date:'2027-03-06',number:1,time:'17:00',played:true,white:12,black:9,mvp:'Nacho',scorers:[{name:'Loria',goals:5}],assists:[{name:'Diego',assists:3}]},
+  {id:'demo-2',date:'2027-03-13',number:2,time:'17:00',played:true,white:14,black:20,current:true,mvp:null,scorers:[{name:'Loria',goals:5}],assists:[{name:'Diego',assists:3}]},
   {id:'demo-3',date:'2027-03-20',number:3,time:'17:00',played:false},
   {id:'demo-4',date:'2027-03-27',number:4,time:'17:00',played:false},
   {id:'demo-5',date:'2027-04-03',number:5,time:'17:00',played:false}
@@ -28,5 +28,6 @@
  function standings(players){return standingsAtRound(players,2)}
  function rankHistory(players){return [1,2].map(round=>({round,rows:standingsAtRound(players,round).map((p,i)=>({...p,rank:i+1}))}))}
 
- const api={standingsAtRound,rankHistory,standings,seasonProgress,following,resultTheme,clubColors,idealEight,fixtures,facts,clubs,calendar,dateLabel,externalFixture};if(typeof module==='object'&&module.exports)module.exports=api;else root.CMCExperience=api;
+ function featuredMatch(matches){const upcoming=matches.filter(f=>!f.played).slice().sort((a,b)=>a.number-b.number),played=matches.filter(f=>f.played).slice().sort((a,b)=>b.number-a.number);return{next:upcoming[0]||null,last:played[0]||null,featured:upcoming[0]||played[0]||null}}
+ const api={featuredMatch,standingsAtRound,rankHistory,standings,seasonProgress,following,resultTheme,clubColors,idealEight,fixtures,facts,clubs,calendar,dateLabel,externalFixture};if(typeof module==='object'&&module.exports)module.exports=api;else root.CMCExperience=api;
 })(typeof window!=='undefined'?window:globalThis);
