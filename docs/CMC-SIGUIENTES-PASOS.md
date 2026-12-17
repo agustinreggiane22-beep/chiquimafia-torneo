@@ -62,3 +62,11 @@ El saldo ilustrativo de $24.000 corresponde exclusivamente a dos partidos de mue
 Los playoffs se presentan como pendientes hasta cerrar la fecha 18, con una proyección de sus cruces por posición. Se conserva la posibilidad de tercer puesto, presente en la administración original: si se programa ese partido, debe sumarse también al total (26 en lugar de los 25 del formato de muestra sin tercer puesto). No se eliminó ningún archivo ni función de la página original.
 
 Verificación específica: `node tests/cmc-standings.cjs` (tabla, filtros, móviles, navegación, caja, progreso y acceso a funciones originales).
+
+### Demo 7: identidad por colores y sección Torneo
+
+El fondo utiliza exclusivamente colores y líneas rojas, doradas y blancas, según la última indicación del usuario. No se agregaron estampas ni imágenes de camisetas como fondo. Las líneas son estáticas; el desplazamiento no cambia su escala. Se mantienen los efectos propios del resultado y las tarjetas de clubes.
+
+El segundo acceso inferior ahora es Torneo y abre la clasificación. Tabla, Calendario y Playoffs comparten un encabezado y navegación interna; los enlaces directos previos siguen funcionando. Los primeros ocho están delimitados visualmente como zona de playoffs y el cuadro se confirma al cierre de la fecha 18. Se conservan la caja, el progreso y los partidos restantes, estadísticas, votos, noticias, perfil y accesos a las funciones originales.
+
+Verificación de navegación y tamaños: `node tests/cmc-tournament-hub.cjs`, además de las pruebas de experiencia y clasificación actualizadas para la nueva barra inferior.
