@@ -172,3 +172,13 @@ Se corrigieron nombres claros sobre blanco en la tabla: nombres oscuros, mayor t
 Movimiento decorativo mediante trazos SVG en cancha, brillo periódico en barras y botón de votación, selección de jugador y efectos previos del resultado. El fondo y la información permanecen quietos. Movimiento reducido desactiva los adornos animados. No se agregan estadísticas de seguimiento real: las rutas tácticas son ilustrativas.
 
 Verificación: regresiones de portada compacta (tarjeta hasta 220px para dar espacio a los textos), tabla, ratings/MVP, posiciones, fotos/capitanes/suplentes, efectos compartidos y avance. tests/cmc-tactical.cjs comprueba contraste y tamaño de nombres a cinco anchos, foto subida en notas/ranking/equipo ideal, ausencia de autocalificación y movimiento reducido. Web original y datos reales sin modificaciones.
+
+### Demo 20: títulos grandes, stickers animados y mejor nota en Inicio
+
+Los títulos de las tarjetas ahora tienen jerarquía explícita: próximo partido 22px, último partido/caja 18px, Top 5 25px y secciones 34px. Se corrigieron tamaños heredados que seguían achicando el título interior de caja y las tarjetas de novedades. Los límites de las pruebas de compacidad admiten el espacio adicional pedido para letras grandes.
+
+Los stickers tienen animación individual: pelota rebota/gira, estrella oscila, fuego fluctúa, copa/corona suben suavemente, calendario/billetera/bandera se balancean. Las tarjetas y sus nombres no se desplazan. Todos estos movimientos se desactivan por movimiento reducido.
+
+Inicio muestra la mejor nota de la fecha actual de ejemplo, calculada desde el mismo promedio de las formaciones y la votación. Se incluyen todos los líderes empatados, con foto (o iniciales), nombre, nota y acceso a su ficha. El enlace Ver equipo de la fecha lleva a Estadísticas, donde sigue la formación de ocho. No se convierte la nota en puntos de la tabla.
+
+Verificación: tests/cmc-home-best.cjs cubre nota compartida, empate, navegación, tamaños y stickers/movimiento reducido. Regresiones de portada compacta, avance y fotos/tabla/calificaciones. Demo aislada; web original y datos reales intactos.
