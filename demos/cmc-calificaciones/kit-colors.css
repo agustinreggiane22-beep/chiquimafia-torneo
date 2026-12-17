@@ -6,3 +6,16 @@
 #honor-dialog p{color:#56788e}#honor-dialog .eyebrow{color:#896f2e}#ranking-dialog .ranking-cutoff{color:#7e6a36}#ranking-dialog .ranking-round-picker button{color:#8c6e22}
 
 #main-content .ticket-meta>span:last-child{color:#17384d}#main-content .feed-card .tiny-label{color:#56768b;border-color:#bed5e2}
+
+/* Rounded local type and miniature sleeveless match kits. */
+@font-face{font-family:CMCNunito;src:url('assets/nunito-latin-variable.woff') format('woff');font-weight:200 1000;font-style:normal;font-display:swap}
+@font-face{font-family:CMCDisplay;src:url('assets/nunito-latin-variable.woff') format('woff');font-weight:900;font-style:normal;font-display:swap}
+body{font-family:CMCNunito,Inter,system-ui,sans-serif}
+.brand small{font-family:CMCNunito,Inter,system-ui,sans-serif}
+.home-greeting h1{font-size:25px;line-height:1.15;letter-spacing:-.025em}
+.ticket-teams strong{font-size:18px;letter-spacing:-.02em}
+#main-content .mini-shirt{clip-path:none;background:transparent url('assets/kit-white.svg') center/contain no-repeat;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 1px #15364e35);flex-shrink:0}
+#main-content .mini-shirt.black-shirt,#main-content .pitch-player.black .mini-shirt{background-image:url('assets/kit-black.svg')}
+#main-content .ticket-teams .mini-shirt{width:27px;height:35px}
+#main-content .score-team>.mini-shirt{width:34px;height:45px}
+@media(min-width:800px){.home-greeting h1{font-size:34px}#main-content .ticket-teams .mini-shirt{width:31px;height:41px}}

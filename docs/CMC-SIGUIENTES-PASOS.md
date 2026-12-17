@@ -156,3 +156,9 @@ Verificación: `tests/cmc-progress-strip.cjs` comprueba orden, fila compartida, 
 Se agregó una capa de color independiente para dejar las tarjetas blancas y el fondo negro con líneas estáticas celestes y doradas. Se usan los colores de la camiseta, sin reproducir su imagen. Los textos y controles interiores tienen contraste oscuro; la cancha conserva el verde. Se mantiene el orden compacto del inicio, la barra animada de avance y las ambientaciones del resultado, con nieve celeste visible sobre blanco.
 
 Verificación: portada compacta, avance, efectos compartidos y destacados/Top 5 en navegador, incluyendo cinco anchos y movimiento reducido. La página original y los datos reales permanecen sin cambios.
+
+### Demo 18: tipografía redondeada y camisetas propias
+
+Nunito local para textos y títulos, con licencia OFL incluida y subconjunto latino de 47 kB. Los íconos genéricos se reemplazaron por dos miniaturas vectoriales de las musculosas: clara con trazos rojos/grises y T, oscura con vivos celestes/dorados. En cancha, se conservan las fotos cuando el usuario las cargó. El equipo de la fecha también respeta la camiseta de cada jugador.
+
+Comprobación visual móvil y regresión de portada compacta en cinco anchos. No se modifican la web original ni datos reales.
