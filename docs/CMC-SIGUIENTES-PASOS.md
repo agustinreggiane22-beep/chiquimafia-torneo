@@ -112,3 +112,13 @@ En Torneo/Calendario se agregan tarjetas de fechas jugadas y próximas con plant
 Las capturas de la web original se usaron como referencia de información y funciones, manteniendo la paleta azul, celeste y dorada y las tarjetas del prototipo. Los datos siguen siendo de ejemplo, sin copiar cifras de capturas al sistema real.
 
 Validación: 106 pruebas unitarias; `tests/cmc-restored-sections.cjs` cubre estructura de estadísticas, Top 5, fallback del último partido, historial, MVP pendiente/cerrado, desafíos y anchos móviles. También pasaron la votación, experiencia, clasificación y las pruebas actualizadas del inicio y destacados.
+
+### Demo 13: formación grande y posiciones preferidas sin arquero fijo
+
+Se eliminó ¿Sabías que…? del inicio, sus controles y los datos de curiosidades. El ocho ideal ahora se muestra directamente en una cancha grande en Estadísticas, sin abrir una formación adicional ni repetir la grilla pequeña.
+
+Las posiciones anteriores eran ilustrativas según el lugar del jugador. Ahora se muestran como Sin definir hasta que la persona elija una preferencia en Mi perfil → Tu posición preferida, o en su propia ficha. Opciones: defensa, medio, ataque y polifuncional. Se guardan en el almacenamiento local de esta demo; todavía no son preferencias compartidas por Supabase. La ficha de otro jugador solo permite consultar su preferencia. El arco se describe como rotativo y no hay una opción ni cupo permanente de arquero.
+
+El ocho ideal selecciona primero las ocho mejores notas entre quienes jugaron, incluyendo suplentes participantes. Después intenta acomodar sus preferencias en una distribución orientativa 3–3–2. Las preferencias nunca hacen entrar a alguien con menor nota para completar un puesto. La representación de los dos equipos también usa esa distribución sin asignar portero fijo. Se conservan IDs, fotos, borradores, votos y capitanes previos.
+
+Validación: 108 pruebas unitarias; `tests/cmc-positions.cjs` verifica ausencia de trivia y arquero, formación grande, ocho mejores sin cupos, preferencias propias, persistencia y cinco anchos. También pasaron experiencia, voto y fotos/capitanes/suplentes. La página original y sus datos no se modificaron.
