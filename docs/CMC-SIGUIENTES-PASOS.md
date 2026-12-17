@@ -132,3 +132,11 @@ Se corrigió el inicio sin próximo partido: el resultado principal y la tarjeta
 La identidad usa el escudo existente de CMC, el archivo local Barlow Condensed 900 empleado por la web, marcadores más protagonistas y marcos/acento dorado, celeste e iluminación suave. No se agregan fondos de camisetas ni parallax, y se conserva el inicio compacto.
 
 Validación: 109 pruebas unitarias; `tests/cmc-featured-effects.cjs` cubre el fallo original, transición entre escenarios, hielo/fuego/piedra/empate, controles únicos, persistencia, reducción de movimiento, ausencia de escrituras en los datos y cinco anchos. También pasaron el historial, efectos/clubes, inicio compacto y posiciones.
+
+### Demo 15: rayos, confeti dorado y ondas celestes
+
+Se agregaron tres ambientaciones elegibles desde Probar otros resultados y efectos → Ambientación de la tarjeta, tanto en el resultado principal como en la tarjeta de novedades: Rayos, Confeti dorado y Ondas celestes. También existe Sin efecto y el modo Automática. En automático se conservan hielo, fuego y piedra; el empate tiene ondas celestes. La elección manual tiene prioridad sobre la ambientación automática y no cambia el marcador ni los premios.
+
+Los rayos usan un brillo lento, el confeti cae por los bordes y las ondas se desplazan dentro de la tarjeta. No se mueve el fondo de la página ni se produce un parpadeo rápido. Todos respetan movimiento reducido y se implementan con CSS/SVG locales. La elección se recuerda en el navegador junto al escenario de prueba.
+
+Validación: 110 pruebas unitarias; `tests/cmc-extra-effects.cjs` verifica las tres ambientaciones, prioridad manual/automática, persistencia, mismo marcador, cinco anchos, controles únicos y movimiento reducido. La regresión del resultado principal también sigue pasando.
