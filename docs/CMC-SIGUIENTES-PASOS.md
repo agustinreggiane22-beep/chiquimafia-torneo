@@ -162,3 +162,13 @@ Verificación: portada compacta, avance, efectos compartidos y destacados/Top 5 
 Nunito local para textos y títulos, con licencia OFL incluida y subconjunto latino de 47 kB. Los íconos genéricos se reemplazaron por dos miniaturas vectoriales de las musculosas: clara con trazos rojos/grises y T, oscura con vivos celestes/dorados. En cancha, se conservan las fotos cuando el usuario las cargó. El equipo de la fecha también respeta la camiseta de cada jugador.
 
 Comprobación visual móvil y regresión de portada compacta en cinco anchos. No se modifican la web original ni datos reales.
+
+### Demo 19: cancha táctica y lectura accesible
+
+Se aplicó la dirección visual Cancha táctica conservando el equipo ideal en Estadísticas y el orden de avance, próximo/último partido y caja en Inicio. La tarjeta del próximo partido incorpora una franja de cancha y miniaturas de las musculosas propias en WebP compartido, sin dos descargas duplicadas. El acceso Calificar y votar muestra pequeños avatares y explica la secuencia.
+
+Se corrigieron nombres claros sobre blanco en la tabla: nombres oscuros, mayor tamaño, sin elipsis y fotos visibles en vista normal. Los detalles G/E/P siguen siendo opcionales. Los rankings mantienen Top 5 con fotos, medallas y barras. Las fotos cargadas se reutilizan en votación, formaciones, ficha y rankings; siguen siendo locales en esta demo.
+
+Movimiento decorativo mediante trazos SVG en cancha, brillo periódico en barras y botón de votación, selección de jugador y efectos previos del resultado. El fondo y la información permanecen quietos. Movimiento reducido desactiva los adornos animados. No se agregan estadísticas de seguimiento real: las rutas tácticas son ilustrativas.
+
+Verificación: regresiones de portada compacta (tarjeta hasta 220px para dar espacio a los textos), tabla, ratings/MVP, posiciones, fotos/capitanes/suplentes, efectos compartidos y avance. tests/cmc-tactical.cjs comprueba contraste y tamaño de nombres a cinco anchos, foto subida en notas/ranking/equipo ideal, ausencia de autocalificación y movimiento reducido. Web original y datos reales sin modificaciones.
