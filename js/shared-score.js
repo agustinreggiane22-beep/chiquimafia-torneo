@@ -29,7 +29,7 @@
   callbacks.status?.(text);
  }
  function emit(force=false){
-  const snapshot=optimistic(),signature=JSON.stringify([snapshot.events,snapshot.closed]);
+  const snapshot=optimistic(),signature=JSON.stringify([snapshot.events,snapshot.closed,snapshot.white,snapshot.black]);
   if(force||signature!==lastEvents){lastEvents=signature;callbacks.snapshot?.(snapshot)}
   status();
  }

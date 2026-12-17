@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const $=selector=>document.querySelector(selector),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
- let matches=[],records=[],current=null,voter='',candidate='',submitted=false,sending=false,timer=null,sequence=0,refreshing=false;
+ let matches=[],records=[],current=null,voter='',candidate='',submitted=false,sending=false,timer=null,sequence=0,refreshing=false,notes={},ratingsStep='notes',ratingsSignature='';
  const key=name=>ChiquiSheets.key(name),localKey=()=>`${ChiquiGoals.isPreview?.()?'chiquimafia_mvp_preview:':'chiquimafia_mvp_identity:'}${current?.number}:${String(current?.date).slice(0,10)}`;
  const record=()=>records.find(r=>Number(r.matchNumber)===current?.number),now=()=>ChiquiGoals.serverTime();
  const phase=()=>{const r=record();return !r?'unavailable':r.closed||now()>=Date.parse(r.closesAt)?'closed':now()<Date.parse(r.opensAt)?'scheduled':'open'};
@@ -9,10 +9,30 @@
  function message(text,error=false){$('#mvpVoteMessage').textContent=text;$('#mvpVoteMessage').className='form-message'+(error?' error':' success')}
  function remember(){try{localStorage.setItem(localKey(),JSON.stringify({voter,submitted,candidate:submitted?candidate:''}))}catch{}}
  function restore(){voter='';candidate='';submitted=false;try{const saved=JSON.parse(localStorage.getItem(localKey())||'null');if(saved&&[...current.white,...current.black].some(p=>key(p)===key(saved.voter))){voter=saved.voter;submitted=Boolean(saved.submitted);candidate=submitted?saved.candidate:''}}catch{}}
+ const requiresRatings=()=>Boolean(record()?.requiresRatings);
+ const teammates=()=>!current||!voter?[]:(current.white.some(p=>key(p)===key(voter))?current.white:current.black).filter(p=>key(p)!==key(voter));
+ const validNote=value=>typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=10&&Number.isInteger(value*2);
+ const allRated=()=>teammates().length>0&&teammates().every(p=>validNote(notes[key(p)]));
+ const ratingsKey=()=>localKey()+':ratings:'+key(voter);
+ function rememberRatings(){if(!voter)return;try{localStorage.setItem(ratingsKey(),JSON.stringify(notes))}catch{}}
+ function restoreRatings(){notes={};ratingsStep='notes';ratingsSignature='';if(!voter)return;try{const saved=JSON.parse(localStorage.getItem(ratingsKey())||'{}');for(const p of teammates())if(validNote(saved[key(p)]))notes[key(p)]=saved[key(p)]}catch{}}
+ function renderRatings(){
+  const panel=$('#mvpRatings');if(!panel)return;const needed=requiresRatings(),open=phase()==='open';panel.hidden=!needed||!open||submitted||ratingsStep==='mvp';$('#mvpRatingsStepTwo').hidden=!needed||!open||submitted||ratingsStep!=='mvp';$('#mvpCandidateTeams').hidden=needed&&open&&!submitted&&ratingsStep!=='mvp';
+  const others=teammates(),count=others.filter(p=>validNote(notes[key(p)])).length;$('#mvpRatingsCount').textContent=count+' / '+others.length;$('#mvpRatingsHelp').textContent=!voter?'Elegí tu nombre para ver a tus compañeros.':`Calificás a ${others.length} compañeros del mismo equipo. Vos y los rivales no aparecen. Ninguna nota viene elegida.`;
+  const signature=JSON.stringify([current?.number,current?.date,voter,others]);if(signature!==ratingsSignature){$('#mvpRatingsList').innerHTML=others.map((player,i)=>`<article class="match-rating-row"><div><label for="match-rating-${i}">${esc(player)}</label><output data-note-output="${i}" for="match-rating-${i}">—</output></div><div class="match-rating-control"><span>1</span><input id="match-rating-${i}" type="range" min="1" max="10" step="0.5" value="5" data-note-index="${i}" aria-label="Nota de ${esc(player)}"><span>10</span></div></article>`).join('');ratingsSignature=signature}
+  others.forEach((player,i)=>{const value=notes[key(player)],input=$('#match-rating-'+i),out=panel.querySelector('[data-note-output="'+i+'"]');if(!input||!out)return;const rated=validNote(value);input.disabled=sending||submitted||!open;input.setAttribute('aria-valuetext',rated?String(value).replace('.',','):'Sin calificar');if(document.activeElement!==input)input.value=rated?value:5;out.textContent=rated?String(value).replace('.',','):'—';out.classList.toggle('has-note',rated);input.closest('article').classList.toggle('is-rated',rated)});
+  $('#mvpContinueToVote').disabled=!allRated()||sending;$('#mvpContinueToVote').textContent=allRated()?'Continuar y elegir MVP':'Completá las '+others.length+' notas para elegir MVP';
+ }
+ function renderPublicRatings(){const panel=$('#matchRatingsSummary');if(!panel)return;const available=records.filter(r=>r.requiresRatings||r.ratings?.length);panel.hidden=!available.length;if(panel.hidden)return;const select=$('#ratingsMatchSelect'),previous=select.value;select.innerHTML=available.slice().sort((a,b)=>b.matchNumber-a.matchNumber).map(r=>`<option value="${Number(r.matchNumber)}">Fecha ${Number(r.matchNumber)}</option>`).join('');if(available.some(r=>String(r.matchNumber)===previous))select.value=previous;const rows=available.find(r=>String(r.matchNumber)===select.value)?.ratings||[];renderTeamOfWeek(rows,available.find(r=>String(r.matchNumber)===select.value));$('#publicMatchRatings').innerHTML=rows.length?rows.map(r=>`<div><strong>${esc(r.player)}</strong><b>${Number(r.average).toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})}</b></div>`).join(''):'<p>Las notas aparecerán a medida que se publiquen las calificaciones.</p>'}
+ function renderTeamOfWeek(rows,match){const field=$('#webTeamOfWeek');if(!field)return;const sorted=[...rows].sort((a,b)=>Number(b.average)-Number(a.average)||String(a.player).localeCompare(String(b.player))),team=sorted.slice(0,8);$('#webTeamOfWeekStatus').textContent=team.length<8?'Se arma cuando al menos 8 jugadores tengan notas.':match?.closed?'Equipo confirmado al cerrar la votación.':'Equipo provisorio: se confirma al cerrar la votación.';field.hidden=team.length<8;if(field.hidden){field.replaceChildren();return}field.innerHTML=team.map((p,i)=>{const line=i<3?0:i<6?1:2,count=line===2?2:3,col=line===0?i:line===1?i-3:i-6;return`<button type="button" data-player-profile="${esc(key(p.player))}" style="--x:${count===2?30+40*col:17+33*col}%;--y:${19+32*line}%" aria-label="Ver ficha de ${esc(p.player)}, nota ${Number(p.average).toFixed(1)}"><span>${esc(p.player.slice(0,2))}</span><b>${Number(p.average).toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})}</b><strong>${esc(p.player)}</strong></button>`}).join('')}
+ function privateRatings(vote){let rows;try{rows=JSON.parse(vote.ratings||'[]')}catch{return''}return Array.isArray(rows)&&rows.length?'<small class="admin-private-ratings">'+rows.map(r=>esc(r.player)+': '+esc(r.note)).join(' · ')+'</small>':''}
+ $('#mvpRatingsList')?.addEventListener('input',event=>{const input=event.target;if(!input.matches('[data-note-index]')||sending||submitted||phase()!=='open')return;const player=teammates()[Number(input.dataset.noteIndex)];if(player){notes[key(player)]=Number(input.value);rememberRatings();render()}});
+ $('#mvpContinueToVote')?.addEventListener('click',()=>{if(!allRated()||sending)return;ratingsStep='mvp';render();$('#mvpCandidateTeams').scrollIntoView({block:'nearest',behavior:'instant'})});
+ $('#mvpEditRatings')?.addEventListener('click',()=>{if(submitted||sending)return;ratingsStep='notes';render()});$('#ratingsMatchSelect')?.addEventListener('change',renderPublicRatings);
  function teamColumns(identity=false){
   if(!current)return '<p>No hay equipos disponibles.</p>';
   return ['white','black'].map(team=>`<section class="mvp-team ${team==='black'?'mvp-team-dark':''}"><h4>${team==='white'?'⚪ Equipo Blanco':'⚫ Equipo Negro'}</h4><div>${current[team].map((player,index)=>{
-   const selected=key(player)===key(candidate),own=voter&&key(player)===key(voter),disabled=!identity&&(own||phase()!=='open'||submitted||sending);
+   const selected=key(player)===key(candidate),own=voter&&key(player)===key(voter),disabled=!identity&&(own||phase()!=='open'||submitted||sending||requiresRatings()&&(!allRated()||ratingsStep!=='mvp'));
    return `<button type="button" style="--player-order:${index}" class="mvp-player${selected&&!identity?' selected':''}" data-team="${team}" data-index="${index}"${disabled?' disabled':''}${!identity?` aria-label="Elegir a ${esc(player)} como MVP" aria-pressed="${Boolean(selected)}"`:''}><strong>${esc(player)}</strong><span>${identity?'Soy yo':own?'Vos':selected?'✓':'+'}</span></button>`;
   }).join('')}</div></section>`).join('');
  }
@@ -24,10 +44,11 @@
   node.querySelectorAll('button[data-team]').forEach(button=>{
    const player=current[button.dataset.team][Number(button.dataset.index)],selected=key(player)===key(candidate),own=voter&&key(player)===key(voter),share=Math.max(0,Math.min(1,progress.get(key(player))||0));
    button.classList.toggle('selected',selected);button.classList.toggle('has-vote-progress',share>0);button.style.setProperty('--vote-share',`${share*100}%`);
-   button.disabled=Boolean(own||phase()!=='open'||submitted||sending);button.setAttribute('aria-pressed',String(selected));button.querySelector('span').textContent=own?'Vos':selected?'✓':'+';
+   button.disabled=Boolean(own||phase()!=='open'||submitted||sending||requiresRatings()&&(!allRated()||ratingsStep!=='mvp'));button.setAttribute('aria-pressed',String(selected));button.querySelector('span').textContent=own?'Vos':selected?'✓':'+';
   });
  }
  const awardsSignature=()=>JSON.stringify(records.map(r=>[r.matchNumber,r.closed,r.mvpAwards,r.scorerAwards]));
+ function ratingsPanelVisible(){const panel=$('#matchRatingsSummary');if(!panel||panel.hidden)return false;const box=panel.getBoundingClientRect();return box.bottom>0&&box.top<innerHeight}
  function panelVisible(){const box=$('#mvpVotingPanel').getBoundingClientRect();return box.bottom>0&&box.top<innerHeight}
  function clock(){
   const r=record(),state=phase(),node=$('#mvpWindowStatus');
@@ -38,38 +59,38 @@
   else {const diff=Date.parse(r.closesAt)-now(),hours=Math.floor(diff/3600000),minutes=Math.floor(diff%3600000/60000);node.textContent=`Votación abierta · Quedan ${hours} h ${minutes} min · Cierra ${date(r.closesAt)}`}
  }
  function render(){
-  clock();renderTeams();$('#mvpVoterName').textContent=voter?`Votás como ${voter}`:'Elegí tu nombre para votar';
+  clock();renderTeams();renderRatings();renderPublicRatings();$('#mvpVoterName').textContent=voter?`Votás como ${voter}`:'Elegí tu nombre para votar';
   $('#mvpChooseVoter').textContent=voter?'Cambiar nombre':'Soy…';$('#mvpChooseVoter').disabled=!current||phase()!=='open'||sending;
   
-  const showConfirm=Boolean(candidate&&!submitted&&phase()==='open');$('#mvpConfirmation').hidden=!showConfirm;$('#mvpTapHint').hidden=showConfirm||submitted||phase()==='closed';
-  $('#mvpTapHint').textContent='Tocá el + del jugador que elegís.';
+  const showConfirm=Boolean(candidate&&!submitted&&phase()==='open'&&(!requiresRatings()||allRated()&&ratingsStep==='mvp'));$('#mvpConfirmation').hidden=!showConfirm;$('#mvpTapHint').hidden=showConfirm||submitted||phase()==='closed';
+  $('#mvpTapHint').textContent=requiresRatings()&&ratingsStep!=='mvp'?'Primero calificá a todos tus compañeros.':'Tocá el + del jugador que elegís.';
   $('#mvpConfirmTitle').textContent=`¿Confirmás tu voto por ${candidate}?`;
-  $('#mvpMatchSelect').disabled=sending;$('#mvpConfirmVote').disabled=!voter||sending;$('#mvpChangeChoice').disabled=sending;
+  $('#mvpMatchSelect').disabled=sending;$('#mvpConfirmVote').disabled=!voter||sending||requiresRatings()&&(!allRated()||ratingsStep!=='mvp');$('#mvpChangeChoice').disabled=sending;
   const r=record(),closed=phase()==='closed'&&r?.closed;$('#mvpClosedResult').hidden=!closed;
   if(closed){const awards=r.mvpAwards||[];$('#mvpClosedResult').innerHTML='<h4>MVP del partido</h4>'+(awards.length?awards.map(a=>`<div><strong>${esc(a.player)}</strong><b>+${Number(a.points).toLocaleString('es-AR',{maximumFractionDigits:3})} ${a.points===1?'punto':'puntos'}</b></div>`).join(''):'<p>No hubo votos dentro del plazo. Esta fecha queda sin premio de MVP.</p>')+(r.mvpAdminDecision?'<p>MVP confirmado por el administrador · Resultado publicado</p>':`<p>${Number(r.voteCount||0)} votos recibidos · Resultado publicado</p>`)}
   if(submitted)message(`✓ Tu voto por ${candidate} ya está registrado. No necesita aprobación.`);
  }
  async function loadSelected(){
-  current=matches.find(m=>String(m.number)===$('#mvpMatchSelect').value)||null;candidate='';submitted=false;voter='';if(current)restore();message('');render();$('#mvpCandidateTeams').classList.add('mvp-enter');setTimeout(()=>$('#mvpCandidateTeams').classList.remove('mvp-enter'),700);
+  current=matches.find(m=>String(m.number)===$('#mvpMatchSelect').value)||null;candidate='';submitted=false;voter='';if(current)restore();restoreRatings();message('');render();$('#mvpCandidateTeams').classList.add('mvp-enter');setTimeout(()=>$('#mvpCandidateTeams').classList.remove('mvp-enter'),700);
  }
  async function refresh(){
   if(refreshing||sending||document.hidden)return;refreshing=true;
   try{const previous=awardsSignature();records=await ChiquiGoals.matchRecords(true);render();if(previous!==awardsSignature())window.dispatchEvent(new Event('chiqui:voting-updated'));if(!$('#adminPanel').hidden)await renderAdmin()}catch{if(phase()==='closed')message('No se pudo consultar el resultado. Se actualizará cuando vuelva la conexión.',true)}finally{refreshing=false}
  }
  async function init(items){
-  if(!ChiquiGoals.supportsVoting())return;
+  if(!ChiquiGoals.supportsVoting())return;if($('#ratingsSetupNotice'))$('#ratingsSetupNotice').hidden=Boolean(ChiquiGoals.matchRatingsEnabled?.());
   $('#legacyGoalSubmission').hidden=true;$('#mvpVotingPanel').hidden=false;$('#votingNav').textContent='Votación de MVP';$('#votingTitle').textContent='Votación de MVP';$('#votingEyebrow').textContent='ELEGÍ AL MEJOR DEL PARTIDO';
   matches=items.filter(m=>m.white?.length&&m.black?.length).map(m=>({...m})).sort((a,b)=>b.number-a.number);
-  const previous=$('#mvpMatchSelect').value;records=await ChiquiGoals.matchRecords();
+  const previous=$('#mvpMatchSelect').value;records=await ChiquiGoals.matchRecords();if($('#ratingsSetupNotice'))$('#ratingsSetupNotice').hidden=Boolean(ChiquiGoals.matchRatingsEnabled?.());
   $('#mvpMatchSelect').innerHTML=matches.map(m=>`<option value="${m.number}">Fecha ${m.number}</option>`).join('');
   const open=matches.find(m=>{const r=records.find(r=>Number(r.matchNumber)===m.number);return r&&!r.closed&&now()<Date.parse(r.closesAt)}),fallback=open||matches.find(m=>m.played)||matches[0];
   $('#mvpMatchSelect').value=matches.some(m=>String(m.number)===previous)?previous:String(fallback?.number||'');await loadSelected();
-  if(timer)clearInterval(timer);timer=setInterval(()=>{const old=$('#mvpWindowStatus').dataset.phase;clock();if(old!==phase())render();if(old!=='closed'&&phase()==='closed')refresh();else if(panelVisible()||!$('#adminPanel').hidden)refresh()},30000);
+  if(timer)clearInterval(timer);timer=setInterval(()=>{const old=$('#mvpWindowStatus').dataset.phase;clock();if(old!==phase())render();if(old!=='closed'&&phase()==='closed')refresh();else if(panelVisible()||ratingsPanelVisible()||!$('#adminPanel').hidden)refresh()},30000);
  }
  async function confirmVote(){
-  if(sending||!voter||!candidate||submitted||phase()!=='open')return;
+  if(sending||!voter||!candidate||submitted||phase()!=='open'||requiresRatings()&&(!allRated()||ratingsStep!=='mvp'))return;
   sending=true;render();message('Registrando tu voto…');
-  try{const saved=await ChiquiGoals.voteMvp({matchNumber:current.number,player:voter,candidate});submitted=true;candidate=saved.candidate||candidate;remember();message(`✓ Tu voto por ${candidate} ya está registrado. No necesita aprobación.`);try{records=await ChiquiGoals.matchRecords(true)}catch{}if(!$('#adminPanel').hidden)await renderAdmin()}
+  try{const saved=await ChiquiGoals.voteMvp({matchNumber:current.number,player:voter,candidate,...(requiresRatings()?{ratings:teammates().map(player=>({player,note:notes[key(player)]}))}:{})});submitted=true;candidate=saved.candidate||candidate;remember();rememberRatings();message(`✓ Tu voto por ${candidate} ya está registrado. No necesita aprobación.`);try{records=await ChiquiGoals.matchRecords(true)}catch{}if(!$('#adminPanel').hidden)await renderAdmin()}
   catch(error){message(error.message,true)}finally{sending=false;render();}
  }
  let adminSequence=0;
@@ -80,14 +101,15 @@
   select.innerHTML=rounds.map(n=>`<option value="${n}">Fecha ${n}</option>`).join('');select.value=rounds.includes(Number(previous))?previous:String(rows.find(r=>!r.closed)?.matchNumber||rounds[0]||'');
   const r=rows.find(r=>Number(r.matchNumber)===Number(select.value)),votes=r?all.filter(v=>Number(v.matchNumber)===Number(select.value)):legacy.filter(v=>Number(v.matchNumber)===Number(select.value)&&v.mvpVote&&v.status!=='rejected').map(v=>({player:v.player,candidate:v.mvpVote})),totals=new Map();votes.forEach(v=>{const id=key(v.candidate),row=totals.get(id)||{player:v.candidate,count:0};row.count++;totals.set(id,row)});
   $('#pendingCount').textContent='Votos registrados automáticamente';$('#voteDateSummary').textContent=r?`Fecha ${r.matchNumber} · ${votes.length} votos · ${r.closed?'Cerrada':'Cierra '+date(r.closesAt)}`:'Esta fecha conserva sus votos anteriores; no tiene una votación automática.';
-  $('#mvpVoteResults').innerHTML=(!ChiquiGoals.automationReady()?'<p class="form-message error">Falta activar el cierre automático: ejecutá setupTournamentAutomation en Apps Script.</p>':'')+(!r&&awards.some(a=>Number(a.matchNumber)===Number(select.value))?'<div class="official-mvp">MVP histórico: '+awards.filter(a=>Number(a.matchNumber)===Number(select.value)).map(a=>esc(a.player)).join(' y ')+'</div>':'')+(r?.closed?'<div class="official-mvp">'+((r.mvpAwards||[]).map(a=>`<span>MVP: <strong>${esc(a.player)}</strong> · +${Number(a.points).toLocaleString('es-AR',{maximumFractionDigits:3})} pts</span>`).join('')||'Sin votos: no se asignó un MVP.')+'</div>':'')+([...totals.values()].sort((a,b)=>b.count-a.count).map((row,i)=>`<div class="vote-row"><span>${i+1}</span><strong>${esc(row.player)}</strong><b>${row.count} ${row.count===1?'voto':'votos'}</b></div>`).join('')||'<p class="empty-state">Todavía no hay votos para esta fecha.</p>')+`<details class="mvp-private-votes"><summary>Ver quién votó a quién (${votes.length})</summary>${votes.map(v=>`<p><strong>${esc(v.player)}</strong> → ${esc(v.candidate)}</p>`).join('')}</details>`+(r?`<p class="admin-help">Goleador: ${(r.scorerAwards||[]).map(a=>`${esc(a.player)} (+${Number(a.points).toLocaleString('es-AR',{maximumFractionDigits:3})} pts)`).join(' · ')||'Sin premio de goleador'}</p>`:'');
+  $('#mvpVoteResults').innerHTML=(!ChiquiGoals.automationReady()?'<p class="form-message error">Falta activar el cierre automático: ejecutá setupTournamentAutomation en Apps Script.</p>':'')+(!r&&awards.some(a=>Number(a.matchNumber)===Number(select.value))?'<div class="official-mvp">MVP histórico: '+awards.filter(a=>Number(a.matchNumber)===Number(select.value)).map(a=>esc(a.player)).join(' y ')+'</div>':'')+(r?.closed?'<div class="official-mvp">'+((r.mvpAwards||[]).map(a=>`<span>MVP: <strong>${esc(a.player)}</strong> · +${Number(a.points).toLocaleString('es-AR',{maximumFractionDigits:3})} pts</span>`).join('')||'Sin votos: no se asignó un MVP.')+'</div>':'')+([...totals.values()].sort((a,b)=>b.count-a.count).map((row,i)=>`<div class="vote-row"><span>${i+1}</span><strong>${esc(row.player)}</strong><b>${row.count} ${row.count===1?'voto':'votos'}</b></div>`).join('')||'<p class="empty-state">Todavía no hay votos para esta fecha.</p>')+`<details class="mvp-private-votes"><summary>Ver quién votó a quién (${votes.length})</summary>${votes.map(v=>`<p><strong>${esc(v.player)}</strong> → ${esc(v.candidate)}${privateRatings(v)}</p>`).join('')}</details>`+(r?`<p class="admin-help">Goleador: ${(r.scorerAwards||[]).map(a=>`${esc(a.player)} (+${Number(a.points).toLocaleString('es-AR',{maximumFractionDigits:3})} pts)`).join(' · ')||'Sin premio de goleador'}</p>`:'');
   const section=$('.admin-voting');[...section.children].filter(e=>e!==section.querySelector('.vote-summary')).forEach(e=>e.hidden=true);select.onchange=()=>renderAdmin().catch(error=>{$('#voteDateSummary').textContent=error.message});
  }
  $('#mvpMatchSelect').addEventListener('change',()=>{if(!sending)loadSelected()});
  $('#mvpCandidateTeams').addEventListener('click',e=>{const button=e.target.closest('button[data-team]');if(!button||button.disabled||sending)return;candidate=current[button.dataset.team][Number(button.dataset.index)];message(voter?'':'Elegí tu nombre para confirmar el voto.');render();});
  $('#mvpChooseVoter').addEventListener('click',()=>{if(!current)return;$('#mvpVoterTeams').innerHTML=teamColumns(true);$('#mvpVoterDialog').hidden=false;$('#mvpVoterDialog').scrollIntoView({behavior:'smooth',block:'nearest'})});
- $('#mvpVoterTeams').addEventListener('click',e=>{const button=e.target.closest('button[data-team]');if(!button)return;voter=current[button.dataset.team][Number(button.dataset.index)];submitted=false;if(key(voter)===key(candidate))candidate='';remember();$('#mvpVoterDialog').hidden=true;message('');render()});
+ $('#mvpVoterTeams').addEventListener('click',e=>{const button=e.target.closest('button[data-team]');if(!button)return;voter=current[button.dataset.team][Number(button.dataset.index)];submitted=false;restoreRatings();if(key(voter)===key(candidate))candidate='';remember();$('#mvpVoterDialog').hidden=true;message('');render()});
  $('#mvpCloseVoter').addEventListener('click',()=>$('#mvpVoterDialog').hidden=true);$('#mvpChangeChoice').addEventListener('click',()=>{candidate='';render()});$('#mvpConfirmVote').addEventListener('click',confirmVote);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current&&(panelVisible()||phase()==='closed'&&!record()?.closed))refresh()});
+ window.addEventListener('chiqui:section-changed',event=>{if(current&&event.detail?.id==='estadisticas')refresh()});
  window.ChiquiVoting={init,renderAdmin,refresh};
 })();

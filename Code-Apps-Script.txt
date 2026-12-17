@@ -16,6 +16,7 @@ const BIRTHDAYS_SHEET_NAME = 'Cumpleanos Web';
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || '{}');
+    if(body.action==='saveMatchParticipation'){requirePin_(body.pin);return json_({ok:true,item:saveMatchParticipation_(body.item)})}
     if(body.action==='createLiveSession'){requirePin_(body.pin);return json_({ok:true,...createLiveSession_(body.item)})}
     if(body.action==='getLiveSession')return json_({ok:true,session:getLiveSession_(body.token)});
     if(body.action==='applyLiveOperation')return json_({ok:true,session:applyLiveOperation_(body.token,body.operation)});
@@ -89,8 +90,8 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-12-01-cumpleanos-solo-admin-v1',
-    capabilities: {matchVotingV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
+    version: '2026-12-calificaciones-v1',
+    capabilities: {matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -287,8 +288,10 @@ function saveLineup_(item) {
   if(new Set([...white,...black,...substitutes].map(participantKey_)).size!==white.length+black.length+substitutes.length)throw new Error('Cada jugador debe aparecer una sola vez, en un equipo o como suplente.');
   // Append the column to existing sheets without moving or deleting historical data.
   if(column<0){headers.push('substitutes');sheet.getRange(1,headers.length).setValue('substitutes')}
+  if(Object.prototype.hasOwnProperty.call(item,'participation')&&!headers.includes('participation')){headers.push('participation');sheet.getRange(1,headers.length).setValue('participation')}
   const saved={...item,white,black,substitutes,updatedAt:new Date().toISOString()};
   const fields={matchNumber:saved.matchNumber,date:saved.date||'',white:JSON.stringify(white),black:JSON.stringify(black),updatedAt:saved.updatedAt,substitutes:JSON.stringify(substitutes)};
+  if(Object.prototype.hasOwnProperty.call(item,'participation'))fields.participation=JSON.stringify(item.participation);else if(headers.includes('participation')&&index>=0&&(String(values[index][headers.indexOf('white')])!==JSON.stringify(white)||String(values[index][headers.indexOf('black')])!==JSON.stringify(black)))fields.participation='';
   const row=headers.map((header,i)=>Object.prototype.hasOwnProperty.call(fields,header)?fields[header]:index>=0?values[index][i]:'');
   if(index>=0)sheet.getRange(index+1,1,1,row.length).setValues([row]);else sheet.appendRow(row); return saved;
 }
@@ -490,7 +493,7 @@ function listMatchRecords_() {
       voters.add(voter);totals.set(candidate,(totals.get(candidate)||0)+1);
     });
     const voteProgress=[...totals].map(([id,count])=>({player:players.get(id),share:count/players.size}));
-    return {...record,closed:Boolean(record.closed),mvpAwards:record.closed?record.mvpAwards||[]:[],voteCount:record.closed?Number(record.voteCount||0):null,voteProgress};
+    return {...record,closed:Boolean(record.closed),mvpAwards:record.closed?record.mvpAwards||[]:[],voteCount:record.closed?Number(record.voteCount||0):null,voteProgress,ratings:publicMatchRatings_(record,lineup,votes)};
   });
 }
 function matchDay_(value) {
@@ -572,7 +575,8 @@ function saveOfficialMatch_(item) {
     const window=votingWindow_(lineup.date),hasVotes=listMvpVotes_().some(v=>Number(v.matchNumber)===number);
     if(existing&&matchDay_(existing.matchDate)!==matchDay_(lineup.date)&&hasVotes)throw new Error('Esta fecha ya tiene votos. No se puede cambiar su día al publicar.');
     const legacyAwards=!existing&&oldResult?listLegacyMvp_().filter(a=>Number(a.matchNumber)===number):[];
-    const initial=legacyAwards.length?{...window,closed:true,closedAt:legacyAwards[0].confirmedAt,mvpAwards:legacyAwards.map(a=>({player:a.player,points:Number(a.points??1)})),voteCount:0,legacyMvp:true}:{...window,closed:false,mvpAwards:[],voteCount:0};
+    const requiresRatings=PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true';
+    const initial=legacyAwards.length?{...window,closed:true,closedAt:legacyAwards[0].confirmedAt,mvpAwards:legacyAwards.map(a=>({player:a.player,points:Number(a.points??1)})),voteCount:0,legacyMvp:true}:{...window,closed:false,mvpAwards:[],voteCount:0,requiresRatings};
     const record={...(existing||{}),matchNumber:number,matchDate:matchDay_(lineup.date),scorers,scorerAwards:splitAward_(scorers,0.5,x=>x.goals),...(goalEvents?{goalEvents,assists,assistAwards:splitAward_(assists,0.5,x=>x.assists)}:{}),...(existing?{}:initial)};
     const saved=saveResult_(item);writeMatchRecord_(record);if(shared){shared.closed=true;writeLiveSession_(shared)}if(alignedDuel)writeDuel_(alignedDuel);SpreadsheetApp.flush();
     if(automationReady_())scheduleVotingClose_(record);
@@ -593,8 +597,10 @@ function voteMvp_(item) {
     if(!player||!candidate)throw new Error('Solo pueden votar y recibir votos los jugadores de este partido.');
     if(participantKey_(player)===participantKey_(candidate))throw new Error('No podés votarte a vos mismo.');
     if(listMvpVotes_().some(v=>Number(v.matchNumber)===number&&participantKey_(v.player)===participantKey_(player)))throw new Error('Ya votaste en esta fecha. Cada jugador tiene un solo voto.');
-    const saved={matchNumber:number,player,candidate,createdAt:new Date().toISOString()};
-    genericSheet_(MVP_VOTES_SHEET_NAME,['matchNumber','player','candidate','createdAt']).appendRow([number,player,candidate,saved.createdAt]);
+    const ratings=record.requiresRatings?validateMatchRatings_(item.ratings,lineup,player):null;
+    const saved={matchNumber:number,player,candidate,createdAt:new Date().toISOString(),...(ratings?{ratings:JSON.stringify(ratings),matchDate:matchDay_(lineup.date)}:{})};
+    const sheet=mvpBallotSheet_(Boolean(ratings)),headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0];
+    sheet.appendRow(headers.map(header=>saved[header]??''));
     SpreadsheetApp.flush();return saved;
   });
 }
@@ -654,6 +660,8 @@ function saveVotingLineup_(item) {
     const duel=rawDuels_().find(row=>Number(row.matchNumber)===Number(item.matchNumber));
     const aligned=duel?duelInLineup_(duel,item):null;
     const existing=findMatchRecord_(item.matchNumber);
+    const prior=listRows_(LINEUP_SHEET_NAME,['matchNumber','date','white','black','updatedAt']).find(x=>Number(x.matchNumber)===Number(item.matchNumber));let participation;try{participation=JSON.parse(prior?.participation||'null')}catch{}
+    if(participation?.entries?.some(e=>e.state!=='unused')&&(JSON.stringify(item.white)!==String(prior.white)||JSON.stringify(item.black)!==String(prior.black)))throw new Error('Esta fecha tiene suplentes con participación marcada. Ajustalos desde Suplentes: quién jugó antes de cambiar sus equipos.');
     if(existing){
       const previous=matchLineup_(item.matchNumber),changed=String(previous.date)!==String(item.date)||JSON.stringify(previous.white)!==JSON.stringify(item.white)||JSON.stringify(previous.black)!==JSON.stringify(item.black);
       if(changed)throw new Error('Esta fecha ya está publicada con goles oficiales. Conservá sus equipos y día; para otro partido, usá una fecha nueva.');
@@ -939,3 +947,51 @@ function deleteBirthdayAdmin_(player){return locked_(()=>{
   for(let i=rows.length-1;i>0;i--)if(participantKey_(rows[i][column])===participantKey_(player)){sheet.deleteRow(i+1);removed++}
   SpreadsheetApp.flush();return {removed,birthdays:publicBirthdays_()};
 })}
+
+// Ratings and the MVP are committed in the same locked ballot row.
+function mvpBallotSheet_(withRatings){
+ const sheet=genericSheet_(MVP_VOTES_SHEET_NAME,['matchNumber','player','candidate','createdAt']);
+ if(withRatings){const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0];for(const name of ['ratings','matchDate'])if(!headers.includes(name)){sheet.getRange(1,headers.length+1).setValue(name);headers.push(name)}}
+ return sheet;
+}
+function validateMatchRatings_(items,lineup,voter){
+ const side=lineup.white.some(p=>participantKey_(p)===participantKey_(voter))?'white':'black',others=lineup[side].filter(p=>participantKey_(p)!==participantKey_(voter)),seen=new Set();
+ if(!Array.isArray(items)||items.length!==others.length)throw new Error('Calificá a todos tus compañeros antes de votar al MVP. Si no aparece el formulario, recargá la página.');
+ return items.map(item=>{const player=others.find(p=>participantKey_(p)===participantKey_(item&&item.player)),note=item&&item.note;if(!player||seen.has(participantKey_(player)))throw new Error('Solo podés calificar una vez a cada compañero, sin incluirte ni calificar rivales.');if(typeof note!=='number'||!Number.isFinite(note)||note<1||note>10||!Number.isInteger(note*2))throw new Error('Cada nota debe estar entre 1 y 10, en pasos de 0,5.');seen.add(participantKey_(player));return{player,note}});
+}
+function publicMatchRatings_(record,lineup,votes){
+ if(!lineup)return[];
+ const parse=value=>Array.isArray(value)?value:JSON.parse(value||'[]');let white,black;try{white=parse(lineup.white);black=parse(lineup.black)}catch{return[]}
+ const totals=new Map(),seen=new Set(),day=matchDay_(lineup.date);
+ for(const vote of votes){if(Number(vote.matchNumber)!==Number(record.matchNumber)||!vote.ratings||vote.matchDate&&!sameRatingDay_(vote.matchDate,day))continue;const id=participantKey_(vote.player),side=white.some(p=>participantKey_(p)===id)?white:black.some(p=>participantKey_(p)===id)?black:null;if(!side||seen.has(id))continue;let notes;try{notes=JSON.parse(vote.ratings)}catch{continue}if(!Array.isArray(notes))continue;seen.add(id);const targets=new Set();for(const item of notes){const player=side.find(p=>participantKey_(p)===participantKey_(item.player));if(!player||participantKey_(player)===id||targets.has(participantKey_(player))||typeof item.note!=='number'||item.note<1||item.note>10||!Number.isFinite(item.note))continue;targets.add(participantKey_(player));const row=totals.get(participantKey_(player))||{player,sum:0,count:0};row.sum+=item.note;row.count++;totals.set(participantKey_(player),row)}}
+ return [...totals.values()].map(row=>({player:row.player,average:row.sum/row.count,count:row.count})).sort((a,b)=>b.average-a.average||a.player.localeCompare(b.player));
+}
+function activarCalificaciones(){
+ closeMvpVoting();
+ return locked_(()=>{PropertiesService.getScriptProperties().setProperty('MATCH_RATINGS_ENABLED','true');let updated=0;for(const record of rawMatchRecords_())if(!record.closed&&Date.now()<Date.parse(record.closesAt)){record.requiresRatings=true;writeMatchRecord_(record);updated++}console.log('Calificaciones activadas. Los votos anteriores se conservan. Actualizá la implementación web existente.');return{ok:true,updated}});
+}
+
+// Availability is separate from the participants who actually played.
+function saveMatchParticipation_(item){return locked_(()=>{
+ const number=Number(item&&item.matchNumber),lineup=matchLineup_(number);
+ if(findMatchRecord_(number)||listResults_().some(r=>Number(r.matchNumber)===number&&String(r.played)!=='false'))throw new Error('El resultado ya está publicado. Usá la corrección de participantes para revisar una ausencia.');
+ let previous;try{previous=JSON.parse(lineup.participation||'null')}catch{}
+ const baseWhite=previous?.baseWhite||lineup.white,baseBlack=previous?.baseBlack||lineup.black,base=[...baseWhite,...baseBlack],entries=item.entries;
+ if(baseWhite.length!==8||baseBlack.length!==8)throw new Error('Primero guardá los 8 titulares de cada equipo.');
+ if(!Array.isArray(entries)||entries.length>2)throw new Error('Podés registrar hasta dos suplentes.');
+ const active=listWebPlayers_().filter(p=>p.status!=='deleted'),seen=new Set(),removed=new Set(),white=[...baseWhite],black=[...baseBlack],clean=[];
+ for(const entry of entries){const player=active.find(p=>participantKey_(p.name)===participantKey_(entry?.player))?.name,state=entry?.state;
+  if(!player||base.some(p=>participantKey_(p)===participantKey_(player))||seen.has(participantKey_(player)))throw new Error('Elegí suplentes activos distintos de los titulares, sin repetir nombres.');
+  if(!['unused','rotation','replacement'].includes(state))throw new Error('Indicá si el suplente no jugó, entró o reemplazó a un ausente.');seen.add(participantKey_(player));
+  const team=['white','black'].includes(entry.team)?entry.team:null,roster=team==='white'?white:black;
+  if(state!=='unused'&&!team)throw new Error('Indicá en qué equipo jugó cada suplente.');
+  let replaces='';if(state==='replacement'){replaces=roster.find(p=>participantKey_(p)===participantKey_(entry.replaces));if(!replaces||removed.has(participantKey_(replaces))||!base.some(p=>participantKey_(p)===participantKey_(replaces)))throw new Error('Elegí al titular de ese equipo que finalmente no jugó.');removed.add(participantKey_(replaces));roster.splice(roster.indexOf(replaces),1,player)}else if(state==='rotation')roster.push(player);
+  clean.push({player,state,team:state==='unused'?null:team,replaces});
+ }
+ const next={matchNumber:number,date:lineup.date,white,black,substitutes:clean.filter(e=>e.state==='unused').map(e=>e.player),participation:{baseWhite,baseBlack,entries:clean}},nextKey=liveLineupKey_(next),sessions=rawLiveSessions_().filter(s=>Number(s.matchNumber)===number&&!s.closed);
+ // Validate all recorded events before changing anything: no goal/assist is discarded.
+ const migrated=sessions.map(s=>({...s,white,black,lineupKey:nextKey,events:s.events.map(e=>({...e,...normalizeLiveEvent_(e,next)}))}));
+ const saved=saveLineup_(next);migrated.forEach(writeLiveSession_);SpreadsheetApp.flush();return saved;
+})}
+
+function sameRatingDay_(value,day){try{return matchDay_(value)===day}catch{return false}}

@@ -23,6 +23,7 @@
   if(saved.version!==1||Number(saved.number)!==match.number||!Array.isArray(saved.white)||!Array.isArray(saved.black)||!Array.isArray(saved.events)||!saved.white.every(p=>typeof p==='string')||!saved.black.every(p=>typeof p==='string')||!saved.events.every(e=>e&&['white','black'].includes(e.team)&&typeof e.player==='string'))throw new Error('Las anotaciones guardadas no se pudieron leer. Podés reiniciarlas desde “Opciones del partido”.');
   const correction=window.ChiquiGoals?.savedParticipantCorrection?.(match.number);
   if(match.played&&saved.published&&correction&&saved.participantCorrectionId!==correction){const official=fresh(match);localStorage.setItem(key(match),JSON.stringify(official));return official}
+  if(!match.played&&(JSON.stringify(saved.white)!==JSON.stringify(match.white)||JSON.stringify(saved.black)!==JSON.stringify(match.black))){for(const event of saved.events){if(event.player&&!match[event.team].includes(event.player)||event.assist&&!match[event.team].includes(event.assist))throw new Error('Hay goles o asistencias de un jugador que cambió. Revisá su autoría antes de modificar los participantes.')}saved.white=[...match.white];saved.black=[...match.black];localStorage.setItem(key(match),JSON.stringify(saved))}
   return saved;
  }
  function save(next){next.updatedAt=new Date().toISOString();localStorage.setItem(key(current),JSON.stringify(next));draft=next;}

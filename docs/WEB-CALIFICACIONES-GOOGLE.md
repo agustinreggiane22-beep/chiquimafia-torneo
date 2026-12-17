@@ -2,6 +2,10 @@
 
 Decisión del organizador: pausar el desarrollo de la app y sumar cuentas/calificaciones a la web oficial, conservando su aspecto. Acceso elegido: Google. No se requiere Supabase para esta integración; se reutilizarán Apps Script y la planilla, una vez preparados y probados los cambios.
 
+## Actualización: calificaciones antes de Google
+
+La web ahora se preparó para navegar por pantallas separadas y agregar las notas obligatorias antes del MVP, el equipo de la fecha y la participación de suplentes. Estos datos se activan actualizando Apps Script y ejecutando activarCalificaciones. El acceso con Google sigue pendiente: hasta configurarlo, se conserva la selección de nombre actual, sin presentarla como identidad verificada. Guía de activación: actualizar-calificaciones.html.
+
 ## Alcance acordado
 
 - Barra compacta de sesión en la web, compatible con celular. Inicio, tabla, fechas, caja, estadísticas, premios y administración conservan su diseño y datos.
