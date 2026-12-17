@@ -122,3 +122,13 @@ Las posiciones anteriores eran ilustrativas según el lugar del jugador. Ahora s
 El ocho ideal selecciona primero las ocho mejores notas entre quienes jugaron, incluyendo suplentes participantes. Después intenta acomodar sus preferencias en una distribución orientativa 3–3–2. Las preferencias nunca hacen entrar a alguien con menor nota para completar un puesto. La representación de los dos equipos también usa esa distribución sin asignar portero fijo. Se conservan IDs, fotos, borradores, votos y capitanes previos.
 
 Validación: 108 pruebas unitarias; `tests/cmc-positions.cjs` verifica ausencia de trivia y arquero, formación grande, ocho mejores sin cupos, preferencias propias, persistencia y cinco anchos. También pasaron experiencia, voto y fotos/capitanes/suplentes. La página original y sus datos no se modificaron.
+
+### Demo 14: efectos compartidos y personalidad del resultado
+
+Se corrigió el inicio sin próximo partido: el resultado principal y la tarjeta de novedades usan la misma presentación de resultado y los mismos efectos. Los controles de prueba se trasladan físicamente a la tarjeta visible, manteniendo un único juego de IDs y sus valores al cambiar de escenario. El modo, el resultado de prueba y la racha se recuerdan en este navegador.
+
+`resultPresentation` usa el marcador guardado salvo que se elija explícitamente una vista de prueba. Los cambios visuales no mutan partidos, votos ni notas. La racha usa fuego y tiene prioridad visual sobre hielo/piedra; un empate desactiva la racha. Los presets se indican como Prueba visual en el encabezado. La preferencia de movimiento reducido desactiva las animaciones.
+
+La identidad usa el escudo existente de CMC, el archivo local Barlow Condensed 900 empleado por la web, marcadores más protagonistas y marcos/acento dorado, celeste e iluminación suave. No se agregan fondos de camisetas ni parallax, y se conserva el inicio compacto.
+
+Validación: 109 pruebas unitarias; `tests/cmc-featured-effects.cjs` cubre el fallo original, transición entre escenarios, hielo/fuego/piedra/empate, controles únicos, persistencia, reducción de movimiento, ausencia de escrituras en los datos y cinco anchos. También pasaron el historial, efectos/clubes, inicio compacto y posiciones.

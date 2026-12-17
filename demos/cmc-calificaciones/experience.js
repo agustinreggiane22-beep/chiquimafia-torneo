@@ -23,5 +23,6 @@
  function rankHistory(players){return [1,2].map(round=>({round,rows:standingsAtRound(players,round).map((p,i)=>({...p,rank:i+1}))}))}
 
  function featuredMatch(matches){const upcoming=matches.filter(f=>!f.played).slice().sort((a,b)=>a.number-b.number),played=matches.filter(f=>f.played).slice().sort((a,b)=>b.number-a.number);return{next:upcoming[0]||null,last:played[0]||null,featured:upcoming[0]||played[0]||null}}
- const api={featuredMatch,standingsAtRound,rankHistory,standings,seasonProgress,following,resultTheme,clubColors,idealEight,fixtures,clubs,calendar,dateLabel,externalFixture};if(typeof module==='object'&&module.exports)module.exports=api;else root.CMCExperience=api;
+ function resultPresentation(fixture,preview=null,streak=false){const presets={ice:[14,20],'ice-white':[20,14],rock:[18,20],draw:[20,20]},scores=Object.hasOwn(presets,preview)?presets[preview]:[Number(fixture.white)||0,Number(fixture.black)||0],theme=resultTheme(...scores),onFire=Boolean(streak)&&theme.winner!=='draw';return{white:scores[0],black:scores[1],...theme,onFire,visualEffect:onFire?'fire':theme.effect}}
+ const api={resultPresentation,featuredMatch,standingsAtRound,rankHistory,standings,seasonProgress,following,resultTheme,clubColors,idealEight,fixtures,clubs,calendar,dateLabel,externalFixture};if(typeof module==='object'&&module.exports)module.exports=api;else root.CMCExperience=api;
 })(typeof window!=='undefined'?window:globalThis);
