@@ -190,3 +190,11 @@ Se retiró el resultado grande del carrusel y su reemplazo grande cuando no hay 
 Hielo, fuego, piedras, rayos, confeti y ondas ahora usan el mismo motor sobre la tarjeta compacta. Los controles de prueba son únicos y permanecen en ella, incluso al cambiar entre inicio con/sin próximo partido. Se conserva la selección de efecto y el marcador de muestra tras recargar, sin modificar resultados reales.
 
 Validación: tests/cmc-featured-effects.cjs comprueba una sola tarjeta, cuatro reconocimientos, efectos, empate, vivo, persistencia, cinco anchos y ausencia de escrituras en fixtures. Regresiones de efectos extra, mejores notas empatadas, fotos/tabla/calificación, portada compacta y avance. Web original sin cambios.
+
+### Demo 22: Inicio con el diseño de la web original
+
+Se reutilizan los mismos recursos de la web original: curvas azules de fondo, portada con imagen de Messi desvanecida, escudo CMC, Anton/Barlow Condensed y texturas de póster blanco/dorado y negro/dorado. La capa web-home.css se limita a Inicio; no modifica el diseño de tabla, votación, estadísticas ni perfiles. La clase home-web se retira al cambiar de sección.
+
+El resultado único ocupa el ancho disponible, como la ficha de la web original, con marcador, MVP, goles, mejor nota y asistencias. El fondo cambia según el ganador y conserva los efectos. Caja y accesos quedan en una fila inferior. La portada simplificada no muestra el carrusel de novedades ni controles de animación de carga; Noticias sigue accesible desde Más y conserva preferencias locales. No se reintroduce un segundo Último partido.
+
+Pruebas de portada, avance, resultado único/efectos, mejores notas empatadas y fotos/calificación/tabla en cinco tamaños. El test de orden contempla resultado ancho y fila de caja/accesos. Recursos compartidos con la web original, sin duplicar sus imágenes; página original y datos reales sin cambios.

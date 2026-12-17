@@ -64,7 +64,7 @@
   notes[id]=value;const row=document.querySelector('[data-rating-id="'+id+'"]'),input=row.querySelector('input'),output=row.querySelector('output');row.classList.add('is-rated');input.setAttribute('aria-valuetext',fmt(value));output.textContent=fmt(value);output.className='rating-output is-rated '+noteClass(value);saveDraft();updateProgress();
  }
  function activateView(name,focus=false){
-  if(!views.includes(name))name='inicio';view=name;renderSeasonProgress();for(const id of views)$('#view-'+id).hidden=id!==name;
+  if(!views.includes(name))name='inicio';view=name;document.body.classList.toggle('home-web',name==='inicio');renderSeasonProgress();for(const id of views)$('#view-'+id).hidden=id!==name;
   $('.scoreboard').hidden=!['alineaciones','votar'].includes(name);$('.view-tabs').hidden=!['alineaciones','votar','estadisticas'].includes(name);
   document.querySelectorAll('[data-view]').forEach(link=>{if(link.dataset.view===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
   const tournamentViews=['clasificacion','calendario','playoffs'];$('#tournament-hub').hidden=!tournamentViews.includes(name);document.querySelectorAll('#tournament-hub [data-route]').forEach(link=>{if(link.dataset.route===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
