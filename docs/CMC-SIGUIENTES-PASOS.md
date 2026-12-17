@@ -86,3 +86,9 @@ El inicio incorpora una copia compacta del mismo ocho ideal de Estadísticas, co
 La portada se reorganizó en resúmenes cortos: próximo partido en una tarjeta de unos 120 px, caja y progreso en una franja, accesos rápidos, Top 3 horizontal y novedades en una fila deslizable. Reglamento, administración y otros accesos secundarios están bajo Más. No se eliminan funciones de la web ni datos; siguen siendo ejemplos locales de una demo aislada.
 
 Pruebas: `node tests/cmc-home-compact.cjs` comprueba ocho jugadores coincidentes con la formación de estadísticas, límites de las fotos, navegación a perfiles, cinco anchos, presencia de caja/progreso/Top 3 y tamaño compacto del inicio. También se verificaron experiencia, tabla, gráfico y selección de clubes/efectos.
+
+### Demo 10: personalidad y claridad de las tarjetas
+
+Cada resumen del inicio tiene una identidad explícita: calendario y rojo para el próximo partido, bandera y blanco para el avance, billetera y dorado para la caja, cancha para el ocho ideal y podio para el Top 3. Los accesos se nombran Votar MVP, Premios y Mi perfil. Los encabezados del contenido deslizable dicen Noticias y partidos, Cumpleaños del equipo y ¿Sabías que…?, con iconos propios.
+
+Se aumentó la legibilidad de las etiquetas, del saldo y de los partidos restantes, manteniendo el diseño condensado. La caja vuelve a mostrar un acceso visible a sus movimientos, en lugar de depender de una zona de toque sin texto. Todos los símbolos son SVG locales y los cambios se limitan a HTML/CSS de la demo; no modifican datos ni puntuaciones. Se comprobaron la portada compacta en cinco anchos, la navegación general y las preferencias/efectos de los clubes.
