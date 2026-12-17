@@ -31,3 +31,11 @@ Se requiere el ID público terminado en `.apps.googleusercontent.com`. No se deb
 ## Estado de esta entrega
 
 Se revisaron la identidad actual de MVP, el cierre automático, las fuentes de votos y la base de autenticación propuesta. Se preparó la guía de configuración. El acceso real de Google y las calificaciones **todavía no están implementados ni activados en la web**. No se modificó el backend ni la interfaz oficial con un inicio de sesión simulado. La demo de CMC queda pausada.
+
+## Menú de la web (paso previo a Google)
+
+Se incorporó una barra inferior independiente de las cuentas, con Inicio, Torneo (clasificación), Votar MVP, Estadísticas y Más. Más abre un menú accesible con fechas, premios, caja, reglamento y administración; Playoffs aparece cuando la misma web habilita esa sección. No se habilita un acceso administrativo nuevo ni se evita su PIN.
+
+La barra navega por las secciones existentes, conserva enlaces y el botón Atrás, actualiza su selección al desplazarse y funciona aunque Google Apps Script no responda. El menú puede cerrarse con Escape; el movimiento reducido desactiva las transiciones. No agrega consultas de datos, autenticación simulada ni calificaciones. Se conserva la navegación superior y el diseño de las tarjetas.
+
+Verificación: tests/app-navigation.cjs en cinco tamaños (incluye Atrás, Escape, activación de playoffs y ausencia de escrituras), y regresión de fichas, tabla y anotador autenticado.
