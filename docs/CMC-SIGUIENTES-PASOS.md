@@ -78,3 +78,11 @@ La tabla reúne las filas en un único panel con encabezado, zona de los ocho cl
 El botón Gráfico abre un panel inferior con posiciones por fecha, selección de jugador, comparación de dos jugadores, navegación entre fechas y línea del puesto 8. Solo muestra los dos cortes disponibles de muestra. Los puntos, la tabla y el gráfico usan el mismo cálculo. `standingsAtRound` y `rankHistory` son funciones de datos de demo, no una migración ni lectura de las tablas reales.
 
 Verificación: pruebas unitarias de consistencia de posiciones y puntos y `node tests/cmc-ranking-chart.cjs` (flechas, insignias, anchos desde 320 px, gráfica, comparación y cierre con teclado).
+
+### Demo 9: inicio condensado y equipo de la fecha
+
+El inicio incorpora una copia compacta del mismo ocho ideal de Estadísticas, con ocho fotos/iniciales, notas y acceso a la ficha. Se muestra en dos filas de cuatro para ahorrar espacio; la formación completa permanece en Estadísticas. La selección sigue saliendo del mismo cálculo y no suma premios ni puntos reales.
+
+La portada se reorganizó en resúmenes cortos: próximo partido en una tarjeta de unos 120 px, caja y progreso en una franja, accesos rápidos, Top 3 horizontal y novedades en una fila deslizable. Reglamento, administración y otros accesos secundarios están bajo Más. No se eliminan funciones de la web ni datos; siguen siendo ejemplos locales de una demo aislada.
+
+Pruebas: `node tests/cmc-home-compact.cjs` comprueba ocho jugadores coincidentes con la formación de estadísticas, límites de las fotos, navegación a perfiles, cinco anchos, presencia de caja/progreso/Top 3 y tamaño compacto del inicio. También se verificaron experiencia, tabla, gráfico y selección de clubes/efectos.
