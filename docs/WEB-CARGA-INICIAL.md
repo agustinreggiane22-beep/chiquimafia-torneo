@@ -1,6 +1,6 @@
 # Entrada con escudo 3D
 
-La web muestra el escudo existente girando en perspectiva durante la carga inicial. Son dos caras de la misma imagen, con transformaciones CSS; no se incorpora WebGL, bibliotecas ni un modelo 3D pesado. El escudo comparte el recurso que ya usa el encabezado. La portada se precarga y se espera su descarga junto con las imágenes iniciales y las fuentes locales.
+La web muestra el escudo existente girando en perspectiva durante la carga inicial. Son dos caras de la misma imagen, con transformaciones CSS; no se incorpora WebGL, bibliotecas ni un modelo 3D pesado. El escudo mide 200 px, usa el mismo recurso de 240 px de la portada y no tiene sombra ni halo. La portada se precarga y se espera su descarga junto con las imágenes iniciales y las fuentes locales.
 
 `boot()` emite `chiqui:boot-complete` al terminar los datos y renderizados iniciales y la ficha principal. El controlador espera los recursos visuales y revela la interfaz cuando está lista, sin duración mínima artificial. El estado En vivo/Datos guardados/Sin conexión conserva su significado; el loader no convierte datos cacheados en datos actualizados ni modifica la estrategia de conexión.
 

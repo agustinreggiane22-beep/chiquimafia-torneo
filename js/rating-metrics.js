@@ -1,0 +1,11 @@
+/* Shared rating math: one match, one weight. Manual estimates never enter rankings. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ChiquiRatingsMath=api})(typeof window!=='undefined'?window:globalThis,function(){
+ 'use strict';
+ const key=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const valid=value=>typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=10;
+ function aggregate(records,normalize=key){const players=new Map(),seen=new Set();for(const record of records||[]){const match=Number(record.matchNumber);if(!Number.isInteger(match)||match<1||seen.has(match))continue;seen.add(match);const included=new Set();for(const row of record.ratings||[]){const id=normalize(row.player),average=row.average;if(!id||included.has(id)||!valid(average)||!(Number(row.count)>0))continue;included.add(id);let player=players.get(id);if(!player){player={id,player:row.player,matches:[]};players.set(id,player)}player.matches.push({matchNumber:match,date:record.date||record.matchDate||'',average,closed:record.closed===true})}}
+ const rows=[...players.values()].map(p=>({...p,matches:p.matches.sort((a,b)=>a.matchNumber-b.matchNumber),games:p.matches.length,average:p.matches.reduce((s,m)=>s+m.average,0)/p.matches.length,provisional:p.matches.length<3||p.matches.some(m=>!m.closed)})).sort((a,b)=>b.average-a.average||a.player.localeCompare(b.player,'es'));let previous,rank=0;return rows.map((p,i)=>{const shown=p.average.toFixed(1);if(shown!==previous)rank=i+1;previous=shown;return{...p,rank}})}
+ function strength(player,rows,level=3,normalize=key){const found=rows.find(p=>p.id===normalize(player));return found?{value:found.average,source:'ratings',games:found.games,provisional:found.provisional}:{value:Number(level)<=2?5:Number(level)>=4?9:7,source:'manual',games:0,provisional:true}}
+ function ideal(rows,season,normalize=key){const general=new Map(season.map(p=>[p.id,p.average]));return [...rows].filter(r=>valid(r.average)&&Number(r.count)>0).sort((a,b)=>b.average-a.average||(general.get(normalize(b.player))||0)-(general.get(normalize(a.player))||0)||a.player.localeCompare(b.player,'es')).slice(0,8)}
+ return{aggregate,strength,ideal};
+});
