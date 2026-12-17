@@ -989,6 +989,7 @@ function saveMatchParticipation_(item){return locked_(()=>{
   clean.push({player,state,team:state==='unused'?null:team,replaces});
  }
  const next={matchNumber:number,date:lineup.date,white,black,substitutes:clean.filter(e=>e.state==='unused').map(e=>e.player),participation:{baseWhite,baseBlack,entries:clean}},nextKey=liveLineupKey_(next),sessions=rawLiveSessions_().filter(s=>Number(s.matchNumber)===number&&!s.closed);
+ const duel=rawDuels_().find(d=>Number(d.matchNumber)===number);if(duel)duelInLineup_(duel,next);
  // Validate all recorded events before changing anything: no goal/assist is discarded.
  const migrated=sessions.map(s=>({...s,white,black,lineupKey:nextKey,events:s.events.map(e=>({...e,...normalizeLiveEvent_(e,next)}))}));
  const saved=saveLineup_(next);migrated.forEach(writeLiveSession_);SpreadsheetApp.flush();return saved;

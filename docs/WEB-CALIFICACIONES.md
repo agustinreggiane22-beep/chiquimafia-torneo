@@ -24,7 +24,7 @@ Se guardan las participaciones antes de publicar. Los anotadores compartidos con
 
 ## Verificación
 
-- Suite de unidades y regresiones de reglas: 114 pruebas.
+- Suite de unidades y regresiones de reglas: 115 pruebas.
 - `tests/web-ratings-flow.cjs`: secciones, siete notas obligatorias, borrador tras recargar, MVP conjunto, promedios públicos, equipo de ocho, panel de suplentes, rotación, ausencia de puntos antes del resultado y conservación de goles locales.
 - `tests/web-ratings-backend.test.cjs`: rechazos del servidor, privacidad, votos viejos, reparto del MVP, archivo de notas, suplentes que no juegan, rotación, reemplazo, enlaces compartidos y bloqueo al quitar un autor de goles.
 - `tests/app-navigation.cjs`: cinco tamaños, enlaces, una sola sección visible, Atrás, Escape y playoffs.
