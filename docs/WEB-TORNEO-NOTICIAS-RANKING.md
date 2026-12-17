@@ -6,7 +6,7 @@ Se conserva la web oficial; la demo de aplicación sigue pausada.
 
 - Estadísticas: destacados, equipo de la fecha grande con selector de fecha, Top 5 y detalle de notas. Ocho mejores entre los dos equipos; desempate por promedio general, luego nombre. Sin arquero fijo. Provisorio hasta el cierre; sin ocho calificados no se inventa un equipo.
 - Torneo: pestañas Tabla general, Promedios completos y Calendario. Los puntos oficiales conservan sus reglas. La tabla conserva cambios de puesto y agrega la media identificada y reconocimientos del último partido. Los trofeos y temporadas archivadas, si existen, se pueden consultar en la ficha pública.
-- Gráfico y comparación: dos jugadores, puntos acumulados, posición por puntos o nota de partido; selector de fecha, flechas y puntos seleccionables. Usa el historial registrado. Los empates en puntos comparten posición en ese gráfico; no se presenta como una reconstrucción del desempate histórico por victorias o ajustes sin fecha.
+- Gráfico y comparación (ahora dentro de Mi perfil, fuera de Clasificación): dos jugadores, puntos acumulados, posición por puntos o nota de partido; selector de fecha, flechas y puntos seleccionables. Usa el historial registrado. Los empates en puntos comparten posición en ese gráfico; no se presenta como una reconstrucción del desempate histórico por victorias o ajustes sin fecha.
 - Calendario: fechas realmente cargadas y planificación estimada de sábados posteriores a la última fecha cargada. Son 18 fechas y ocho partidos de playoffs: cuatro cuartos en sábados distintos, dos semifinales, tercer puesto y final. Cada fecha oficial prevalece; la proyección no guarda partidos, ni equipos, ni premios, ni modifica el próximo partido oficial de Inicio. Los feriados o suspensiones se resuelven cargando su fecha real. Una estimación lleva asterisco y no enlaza un partido inexistente.
 - Inicio: tarjeta compacta Noticias, también accesible desde Más. Sección con crónica determinista de datos reales del último partido: marcador, mejor nota, MVP, goles y asistencias solo cuando existen. No inventa declaraciones ni confunde el mejor promedio con el premio MVP.
 - Mis equipos: hasta dos clubes recordados en este dispositivo. Noticias externas solo al pedirlas; no demoran el arranque. Fuentes externas se abren en enlaces y no se inventan imágenes de acontecimientos.
@@ -24,7 +24,7 @@ Las solicitudes a fuentes RSS fueron bloqueadas desde este entorno por el proxy 
 
 - Ingreso real Google: falta el ID público del cliente web. La guía `conectar-google-calificaciones.html` explica cómo crearlo. Aún no hay cuentas vinculadas ni protección de identidad por Google.
 - Edición compartida de foto/perfil, foto en alineación y calificación, y posición compartida: completar la vinculación segura y almacenamiento. Los perfiles actuales son fichas públicas; la posición que usa el admin para imágenes se recuerda en su dispositivo.
-- Agenda automática de clubes profesionales y avisos/push: integrar una fuente fiable de partidos y configurar permisos/suscripciones. No se deducen fixtures de titulares ni se muestran fechas profesionales inventadas.
+- Agenda de clubes: la conexión ESPN quedó preparada en la siguiente entrega (`WEB-PERFIL-CALENDARIO-CLUBES.md`); requiere actualizar y comprobar Apps Script. Los avisos/push siguen pendientes de permisos/suscripciones. No se deducen fixtures de titulares.
 - Confirmar activación real de las notas y probar noticias en el Apps Script de producción antes de pedir votos a los jugadores.
 
 ## Verificación
