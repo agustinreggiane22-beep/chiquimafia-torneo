@@ -150,3 +150,9 @@ La línea tiene un brillo que recorre únicamente la porción completada. El val
 La simulación de En vivo se trasladó al encabezado de la tarjeta de resultado; ya no depende de la barra superior eliminada. El saldo y los resultados siguen siendo de ejemplo y no se modificó la página original.
 
 Verificación: `tests/cmc-progress-strip.cjs` comprueba orden, fila compartida, avance 2/25 = 8 %, límites 0/25 y 25/25, barra animada, reducido movimiento y simulación de vivo. También pasaron portada compacta, ambientaciones y regresión de efectos del resultado principal.
+
+### Demo 17: cuadros blancos y colores de la camiseta
+
+Se agregó una capa de color independiente para dejar las tarjetas blancas y el fondo negro con líneas estáticas celestes y doradas. Se usan los colores de la camiseta, sin reproducir su imagen. Los textos y controles interiores tienen contraste oscuro; la cancha conserva el verde. Se mantiene el orden compacto del inicio, la barra animada de avance y las ambientaciones del resultado, con nieve celeste visible sobre blanco.
+
+Verificación: portada compacta, avance, efectos compartidos y destacados/Top 5 en navegador, incluyendo cinco anchos y movimiento reducido. La página original y los datos reales permanecen sin cambios.
