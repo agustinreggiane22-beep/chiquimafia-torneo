@@ -2,7 +2,7 @@
  'use strict';
  const $=selector=>document.querySelector(selector),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
  let matches=[],records=[],current=null,voter='',candidate='',submitted=false,sending=false,timer=null,sequence=0,refreshing=false,notes={},ratingsStep='notes',ratingsSignature='';
- const key=name=>ChiquiSheets.key(name),localKey=()=>`${ChiquiGoals.isPreview?.()?'chiquimafia_mvp_preview:':'chiquimafia_mvp_identity:'}${current?.number}:${String(current?.date).slice(0,10)}`;
+ const key=name=>ChiquiSheets.key(name),localKey=()=>`${ChiquiGoals.isPreview?.()?'chiquimafia_mvp_preview:'+window.ChiquiRatingsPreview.session+':':'chiquimafia_mvp_identity:'}${current?.number}:${String(current?.date).slice(0,10)}`;
  const record=()=>records.find(r=>Number(r.matchNumber)===current?.number),now=()=>ChiquiGoals.serverTime();
  const phase=()=>{const r=record();return !r?'unavailable':r.closed||now()>=Date.parse(r.closesAt)?'closed':now()<Date.parse(r.opensAt)?'scheduled':'open'};
  const date=value=>new Date(value).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',weekday:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23',day:'numeric',month:'short'});
@@ -70,7 +70,7 @@
   $('#mvpMatchSelect').disabled=sending;$('#mvpConfirmVote').disabled=!voter||sending||requiresRatings()&&(!allRated()||ratingsStep!=='mvp');$('#mvpChangeChoice').disabled=sending;
   const r=record(),closed=phase()==='closed'&&r?.closed;$('#mvpClosedResult').hidden=!closed;
   if(closed){const awards=r.mvpAwards||[];$('#mvpClosedResult').innerHTML='<h4>MVP del partido</h4>'+(awards.length?awards.map(a=>`<div><strong>${esc(a.player)}</strong><b>+${Number(a.points).toLocaleString('es-AR',{maximumFractionDigits:3})} ${a.points===1?'punto':'puntos'}</b></div>`).join(''):'<p>No hubo votos dentro del plazo. Esta fecha queda sin premio de MVP.</p>')+(r.mvpAdminDecision?'<p>MVP confirmado por el administrador · Resultado publicado</p>':`<p>${Number(r.voteCount||0)} votos recibidos · Resultado publicado</p>`)}
-  if(submitted)message(`✓ Tu voto por ${candidate} ya está registrado. No necesita aprobación.`);
+  if(submitted)message(ChiquiGoals.isPreview?.()?`✓ Prueba completada: elegiste a ${candidate}. No se envió ningún voto real.`:`✓ Tu voto por ${candidate} ya está registrado. No necesita aprobación.`);
  }
  async function loadSelected(){
   current=matches.find(m=>String(m.number)===$('#mvpMatchSelect').value)||null;candidate='';submitted=false;voter='';if(current)restore();restoreRatings();message('');render();$('#mvpCandidateTeams').classList.add('mvp-enter');setTimeout(()=>$('#mvpCandidateTeams').classList.remove('mvp-enter'),700);
@@ -92,7 +92,7 @@
  async function confirmVote(){
   if(sending||!voter||!candidate||submitted||phase()!=='open'||requiresRatings()&&(!allRated()||ratingsStep!=='mvp'))return;
   sending=true;render();message('Registrando tu voto…');
-  try{const saved=await ChiquiGoals.voteMvp({matchNumber:current.number,player:voter,candidate,...(requiresRatings()?{ratings:teammates().map(player=>({player,note:notes[key(player)]}))}:{})});submitted=true;candidate=saved.candidate||candidate;remember();rememberRatings();message(`✓ Tu voto por ${candidate} ya está registrado. No necesita aprobación.`);try{records=await ChiquiGoals.matchRecords(true)}catch{}if(!$('#adminPanel').hidden)await renderAdmin()}
+  try{const saved=await ChiquiGoals.voteMvp({matchNumber:current.number,player:voter,candidate,...(requiresRatings()?{ratings:teammates().map(player=>({player,note:notes[key(player)]}))}:{})});submitted=true;candidate=saved.candidate||candidate;remember();rememberRatings();message(ChiquiGoals.isPreview?.()?`✓ Prueba completada: elegiste a ${candidate}. No se envió ningún voto real.`:`✓ Tu voto por ${candidate} ya está registrado. No necesita aprobación.`);try{records=await ChiquiGoals.matchRecords(true)}catch{}if(!$('#adminPanel').hidden)await renderAdmin()}
   catch(error){message(error.message,true)}finally{sending=false;render();}
  }
  let adminSequence=0;

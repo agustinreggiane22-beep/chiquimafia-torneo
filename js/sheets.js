@@ -84,6 +84,7 @@
     return rows.slice(at+1).map(r=>({matchNumber:number(r[ix.match]),whiteGoals:number(r[ix.white]),blackGoals:number(r[ix.black]),winner:clean(r[ix.winner]),played:['true','si','sí','1'].includes(key(r[ix.played])),updatedAt:clean(r[ix.updated])})).filter(x=>x.matchNumber>0);
   }
   function readState(){
+    if(window.location&&new URLSearchParams(window.location.search).get('prueba')==='calificaciones')return window.ChiquiRatingsPreview?Promise.resolve(window.ChiquiRatingsPreview.state()):Promise.reject(new Error('No se pudo cargar el modo prueba. No se consultaron datos reales.'));
     const api=String(window.CHIQUI_CONFIG.goalsApiUrl||'').trim();
     if(!api)return Promise.reject(new Error('Falta configurar Google Apps Script'));
     const canFetch=typeof fetch==='function'&&typeof AbortController==='function',storageKey='chiqui_state_transport_v1';
