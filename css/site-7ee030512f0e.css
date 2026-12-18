@@ -1275,3 +1275,5 @@ dialog.site-updates-notice{position:fixed;inset:0;display:block;width:min(540px,
 
 /* Shared positions keep the existing compact profile. */
 .refresh-profile-position{margin:10px 0 0;background:#edf6fa!important;color:#174b68!important;border:1px solid #b7d2df!important}.profile-playing-details small a{display:inline-block;margin-left:4px}#newPlayerDetails{margin-top:12px}#newPlayerDetails[hidden]{display:none!important}
+
+#publishedSubstituteGoalField[hidden],#publishedSubstituteBlocker[hidden]{display:none!important}#publishedSubstituteBlocker{padding:12px;border:1px solid #c45b61;border-radius:10px;background:#fff2f2;color:#8e2830}

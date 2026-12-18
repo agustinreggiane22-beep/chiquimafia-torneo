@@ -20,6 +20,7 @@ function doPost(e) {
     if(body.action==='listPlayerPositions')return json_({ok:true,items:listPlayerPositions_()});
     if(body.action==='savePlayerPosition')return json_({ok:true,item:savePlayerPosition_(body.item)});
     if(body.action==='saveMatchParticipation'){requirePin_(body.pin);return json_({ok:true,item:saveMatchParticipation_(body.item)})}
+    if(body.action==='replacePublishedParticipant'){requirePin_(body.pin);return json_({ok:true,item:correctMatchParticipant_({...body.item,requireGuards:true})})}
     if(body.action==='addPublishedSubstitute'){requirePin_(body.pin);return json_({ok:true,item:addPublishedSubstitute_(body.item)})}
     if(body.action==='createLiveSession'){requirePin_(body.pin);return json_({ok:true,...createLiveSession_(body.item)})}
     if(body.action==='getLiveSession')return json_({ok:true,session:getLiveSession_(body.token)});
@@ -95,10 +96,10 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-12-posiciones-compartidas-v1',
+    version: '2026-12-correccion-publicada-v2',
     playerPositions: listPlayerPositions_(),
     playerBirthDates: listPlayerBirthDates_(),
-    capabilities: {sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
+    capabilities: {publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -685,7 +686,9 @@ function correctMatchParticipant_(item) {
     if(!Number.isInteger(number)||number<1||!outKey||!inKey||outKey===inKey)throw new Error('Indicá la fecha, el jugador que no participó y su reemplazo.');
     const lineup=matchLineup_(number),record=findMatchRecord_(number),result=listResults_().find(row=>Number(row.matchNumber)===number&&String(row.played)!=='false');
     if(!record||!result)throw new Error('Esta corrección requiere un partido con resultado y goles oficiales.');
-    const iso=lineup.date instanceof Date?Utilities.formatDate(lineup.date,'America/Argentina/Buenos_Aires','yyyy-MM-dd'):String(lineup.date).slice(0,10);
+    const iso=matchDay_(lineup.date);
+    if(listRows_(DELETED_DATES_SHEET_NAME,['matchNumber','deletedAt']).some(r=>Number(r.matchNumber)===number))throw Error('Esta fecha fue eliminada. No se modifica su participación.');
+    if(item.requireGuards&&(!item.expectedDate||!item.expectedScore||item.expectedOutgoingGoals==null||item.expectedRecipientGoals==null))throw Error('Volvé a cargar el partido antes de confirmar el reemplazo.');
     if(item.expectedDate&&iso!==item.expectedDate)throw new Error('La fecha del partido no coincide. No se aplicó la corrección.');
     if(item.expectedScore&&(Number(result.whiteGoals)!==Number(item.expectedScore.white)||Number(result.blackGoals)!==Number(item.expectedScore.black)))throw new Error('El marcador cambió. Revisá el partido antes de corregirlo.');
     const all=[...lineup.white,...lineup.black],outgoing=all.find(name=>participantKey_(name)===outKey);
@@ -721,7 +724,10 @@ function correctMatchParticipant_(item) {
     const nextRecord={...record,scorers:validated,scorerAwards:splitAward_(validated,0.5,row=>row.goals),participantCorrectionId:revision,participantCorrections:[...(record.participantCorrections||[]),correction]};
     if(goalEvents){const assists=assistTotals_(goalEvents);Object.assign(nextRecord,{goalEvents,assists,assistAwards:splitAward_(assists,0.5,row=>row.assists)})}
     const snapshots=[[MATCH_RECORDS_SHEET_NAME,number],[LINEUP_SHEET_NAME,number]].map(([name,n])=>{const sheet=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name),values=sheet.getDataRange().getValues(),index=values.findIndex((row,i)=>i>0&&Number(row[0])===n);return{sheet,index,row:values[index]}});
-    try{writeMatchRecord_(nextRecord);saveLineup_(nextLineup);SpreadsheetApp.flush()}catch(error){snapshots.forEach(s=>s.sheet.getRange(s.index+1,1,1,s.row.length).setValues([s.row]));SpreadsheetApp.flush();throw error}
+    const sessions=rawLiveSessions_().filter(s=>Number(s.matchNumber)===number&&!s.closed&&s.lineupKey===liveLineupKey_(lineup));
+    const migrated=sessions.map(s=>({...s,white:nextLineup.white,black:nextLineup.black,lineupKey:liveLineupKey_(nextLineup),events:s.events.map(e=>{const next=participantKey_(e.player)===outKey?{...e,player:goalRecipient}:e;return{...next,...normalizeLiveEvent_(next,nextLineup)}})}));
+    if(sessions.length){const sheet=genericSheet_(LIVE_SESSIONS_SHEET_NAME,['id','record','updatedAt']),values=sheet.getDataRange().getValues();for(const session of sessions){const index=values.findIndex((r,i)=>i&&r[0]===session.id);if(index<1)throw Error('No se pudo respaldar el anotador compartido.');snapshots.push({sheet,index,row:values[index]})}}
+    try{writeMatchRecord_(nextRecord);saveLineup_(nextLineup);migrated.forEach(writeLiveSession_);SpreadsheetApp.flush()}catch(error){snapshots.forEach(s=>s.sheet.getRange(s.index+1,1,1,s.row.length).setValues([s.row]));SpreadsheetApp.flush();throw error}
     return{matchNumber:number,correction,whiteGoals:Number(result.whiteGoals),blackGoals:Number(result.blackGoals)};
   });
 }
