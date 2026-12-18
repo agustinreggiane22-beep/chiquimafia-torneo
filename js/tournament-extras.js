@@ -1,10 +1,7 @@
 /* Tournament views, ranking comparison and locally saved calendar clubs. */
 (function(){'use strict';
- const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),M=ChiquiTournamentExtras,key=ChiquiSheets.key,clubs=['Independiente','Barcelona','Boca Juniors','River Plate','Racing Club','San Lorenzo','Vélez Sarsfield','Real Madrid'],favoriteKey='chiquimafia_favorite_clubs_v1';
+ const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),M=ChiquiTournamentExtras,key=ChiquiSheets.key;
  let snapshot={matches:[],records:[],awards:[],history:[],rows:[]},averages=[],tab='general';
- function favorites(){try{return JSON.parse(localStorage.getItem(favoriteKey)||'[]').filter(c=>clubs.includes(c)).slice(0,2)}catch{return[]}}
- function setFavorites(value){const chosen=[...new Set(value.filter(c=>clubs.includes(c)))].slice(0,2);try{localStorage.setItem(favoriteKey,JSON.stringify(chosen));window.dispatchEvent(new CustomEvent('chiqui:clubs-changed',{detail:chosen}));return true}catch{return false}}
- window.ChiquiClubPreferences={get:favorites,set:setFavorites,clubs:[...clubs]};
  function selectTab(value){tab=['general','calendar'].includes(value)?value:'general';for(const [name,id]of Object.entries({general:'torneoGeneralPanel',calendar:'torneoCalendarPanel'}))$('#'+id).hidden=name!==tab;document.querySelectorAll('[data-torneo-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.torneoTab===tab)))}
  document.querySelectorAll('[data-torneo-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.torneoTab));
  function trackerSeries(player,metric){return metric==='average'?(averages.find(p=>p.id===player)?.matches||[]).map(m=>({label:'Fecha '+m.matchNumber,value:m.average})):M.series(snapshot.history,player,metric)}
