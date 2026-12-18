@@ -284,7 +284,7 @@
   min-height:700px;
   isolation:isolate;
 }
-#inicio:before { inset:0 0 0 auto; width:44%; height:100%; border:0; border-radius:0; background-image:linear-gradient(0deg,#10151a,transparent 60%),url('../assets/home-messi.jpg'); background-size:cover; background-position:center top; background-repeat:no-repeat; mask-image:linear-gradient(90deg,transparent,#000 42%); opacity:.8; animation:none; pointer-events:none; }
+#inicio:before { inset:0 0 0 auto; width:44%; height:100%; border:0; border-radius:0; background-image:linear-gradient(0deg,#10151a,transparent 60%),url('../assets/home-argentina-2022.jpg'); background-size:cover; background-position:center top; background-repeat:no-repeat; mask-image:linear-gradient(90deg,transparent,#000 42%); opacity:.8; animation:none; pointer-events:none; }
 #inicio:after { display:none; }
 #inicio>* { min-width:0; position:relative; z-index:1; }
 #inicio .hero-copy { grid-column:1!important; margin:0; max-width:none; text-align:left; }
