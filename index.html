@@ -13,7 +13,7 @@
   </script>
   <style>#siteBootLoader{display:none}.boot-loading #siteBootLoader{display:flex;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;flex-direction:column;background:#081b2b;color:#f0f7fc}.boot-loading .app-shell,.boot-loading .site-app-nav{visibility:hidden}.boot-loading body{overflow:hidden}</style>
   <link rel="preload" href="assets/home-messi.jpg" as="image">
-  <link rel="stylesheet" href="css/site-b9d10951b520.css">
+  <link rel="stylesheet" href="css/site-75bc947d5252.css">
 </head>
 <body>
   <div id="siteBootLoader" class="site-boot-loader boot-motion-on" role="status" aria-live="polite" aria-label="Cargando el torneo"><div class="boot-logo-stage" aria-hidden="true"><div class="boot-logo-coin"><img class="boot-logo-edge" style="--depth:-4px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-edge" style="--depth:-2px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-edge" style="--depth:0px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-edge" style="--depth:2px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-edge" style="--depth:4px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-front" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async" fetchpriority="high"><img class="boot-logo-back" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"></div></div><strong>CHIQUIMAFIA TORNEO</strong><p id="siteBootStatus">Preparando la cancha…</p><div class="boot-loading-track" aria-hidden="true"><span></span></div><button id="enterWhileLoading" type="button" hidden>Entrar mientras carga</button></div>
@@ -116,7 +116,7 @@
 
       </section>
 
-<section id="mi-perfil" class="page-section content-section"><header class="section-header"><div><span class="eyebrow">TU HISTORIA EN CMC</span><h2>Mi perfil</h2></div></header><div id="profileAccess" class="card profile-access"><h3>Elegí tu perfil</h3><p>Recordamos tu elección en este dispositivo.</p><label>Jugador<select id="profilePlayerSelect" aria-label="Elegir perfil"></select></label><button id="openSelectedProfile" type="button" disabled>Ver mi perfil</button><button id="openSiteUpdates" class="profile-updates-link" type="button">Ver novedades</button></div><div class="ranking-tracker-tools"><button type="button" id="openRankingTracker">Gráfico y comparación</button></div><div id="myProfileContent" class="card my-profile-content"><p>Elegí tu nombre para ver tu ficha, promedio y evolución.</p></div></section>
+<section id="mi-perfil" class="page-section content-section"><header class="section-header"><div><span class="eyebrow">TU HISTORIA EN CMC</span><h2>Mi perfil</h2></div></header><div id="profileAccess" class="card profile-access"><h3>Elegí tu perfil</h3><p>Elegí tu nombre para ver tu ficha y completar tu posición. Recordamos tu elección en este dispositivo.</p><label>Jugador<select id="profilePlayerSelect" aria-label="Elegir perfil"></select></label><button id="openSelectedProfile" type="button" disabled>Ver mi perfil</button><button id="openSiteUpdates" class="profile-updates-link" type="button">Ver novedades</button></div><div class="ranking-tracker-tools"><button type="button" id="openRankingTracker">Gráfico y comparación</button></div><div id="myProfileContent" class="card my-profile-content"><p>Elegí tu nombre para ver tu ficha, promedio y evolución.</p></div></section>
 
       <section id="historia" class="page-section content-section">
         <header class="section-header"><div><span class="eyebrow">CAMPEONES Y PREMIOS DE CADA TORNEO</span><h2>Salón de la Fama</h2></div></header>
@@ -157,7 +157,7 @@
             <details id="approvedDeclarations" class="approved-declarations"><summary>Declaraciones aprobadas <span id="approvedDateCount"></span></summary><p class="admin-help">Son las cargas de la fecha seleccionada. Si aprobaste goles por error, podés anularlos acá.</p><div id="approvedGoals" class="pending-grid"></div><p id="approvedEmpty" class="empty-state" hidden>No hay cargas aprobadas para esta fecha.</p></details>
             <p class="admin-help">Los votos y declaraciones anteriores siguen guardados. Elegí otra fecha en “Partido / historial” para consultarlos.</p>
           </section>
-            <article class="card admin-tool"><span class="eyebrow">PLANTEL DEL TORNEO</span><h3>Administrar jugadores</h3><form id="playerAdminForm"><label>Nombre del jugador nuevo<input id="newPlayerName" maxlength="50" required placeholder="Nombre o apodo"></label><button type="submit">Agregar jugador al torneo</button><p id="playerAdminMessage" class="form-message"></p></form><div id="webPlayersList"></div><p class="admin-help">Los invitados ocasionales se escriben directamente al armar los equipos y no se agregan acá.</p></article>
+            <article class="card admin-tool"><span class="eyebrow">PLANTEL DEL TORNEO</span><h3>Administrar jugadores</h3><form id="playerAdminForm"><label>Nombre del jugador nuevo<input id="newPlayerName" maxlength="50" required placeholder="Nombre o apodo"></label><div id="newPlayerDetails" hidden><label>Fecha de nacimiento (opcional)<input id="newPlayerBirthDate" type="date"></label><p class="admin-help">Con la fecha completa calculamos la edad y sumamos el cumpleaños. Si no la sabés, dejala vacía.</p><div class="compact-fields"><label>Posición principal<select id="newPlayerRole"><option value="">Sin definir</option><option value="defender">Defensa</option><option value="midfielder">Mediocampo</option><option value="forward">Delantero</option><option value="utility">Polifuncional</option></select></label><label>Posición secundaria (opcional)<select id="newPlayerSecondaryRole"><option value="">Sin definir</option><option value="defender">Defensa</option><option value="midfielder">Mediocampo</option><option value="forward">Delantero</option><option value="utility">Polifuncional</option></select></label></div></div><button type="submit">Agregar jugador al torneo</button><p id="playerAdminMessage" class="form-message"></p></form><div id="webPlayersList"></div><p class="admin-help">Los invitados ocasionales se escriben directamente al armar los equipos y no se agregan acá.</p></article>
             <article class="card admin-tool birthday-admin-card"><div class="birthday-admin-heading"><span class="birthday-admin-emblem" aria-hidden="true">🎂</span><div><span class="eyebrow">FECHAS DEL PLANTEL</span><h3>Cumpleaños</h3></div></div><details id="birthdayAdminTools" class="admin-subtool"><summary>Agregar, corregir o borrar cumpleaños</summary><div class="admin-subtool-content"><p class="admin-help">Si alguien deja de venir, eliminalo en Administrar jugadores: su saludo deja de aparecer y se conserva su fecha por si vuelve. Borrar solo el cumpleaños mantiene al jugador en el torneo.</p><form id="birthdayAdminForm"><label>Jugador<select id="birthdayAdminPlayer" required><option value="">Elegí un jugador</option></select></label><div class="compact-fields"><label>Día<input id="birthdayAdminDay" type="number" min="1" max="31" step="1" inputmode="numeric" required></label><label>Mes<select id="birthdayAdminMonth" required><option value="">Elegí el mes</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label></div><button id="birthdayAdminSave" type="submit">Guardar cumpleaños</button><button id="birthdayAdminDelete" class="danger-admin-button" type="button" disabled>Borrar cumpleaños</button></form><p id="birthdayAdminMessage" class="form-message" role="status"></p></div></details></article>
             <div hidden aria-hidden="true"><form id="historicalChampionForm"><input id="historicalSeason"><input id="historicalChampion"><input id="historicalPoints" value="0"><input id="historicalGoals" value="0"><input id="historicalAttendance" value="0"><input id="historicalMvps" value="0"><p id="historicalChampionMessage"></p></form></div>
             <details class="admin-season-tools"><summary>Temporada y recuperación de premios</summary><div class="admin-grid">
@@ -193,7 +193,8 @@
   <script src="js/config.js?v=2026072707"></script>
   <script src="js/ratings-preview.js?v=2027010601"></script>
   <script src="js/sheets.js?v=2026122601"></script>
-  <script src="js/goals.js?v=2027011001"></script>
+  <script src="js/goals.js?v=2027011101"></script>
+  <script src="js/shared-positions.js?v=2027011101"></script>
   <script src="js/shared-score.js?v=2026122301"></script>
   <script src="js/live-score.js?v=2026122301"></script>
   <script src="js/birthdays.js?v=2026120101"></script>
@@ -201,10 +202,10 @@
   <script src="js/tournament-extras-model.js?v=2026122701"></script>
   <script src="js/rating-metrics.js?v=2026122501"></script>
   <script src="js/mvp-voting.js?v=2027010701"></script>
-  <script src="js/player-details.js?v=2027010801"></script>
-  <script src="js/player-ages.js?v=2027010901"></script>
+  <script src="js/player-details.js?v=2027011101"></script>
+  <script src="js/player-ages.js?v=2027011101"></script>
   <script src="js/player-experience.js?v=2027010901"></script>
-  <script src="js/app.js?v=2027010701"></script>
+  <script src="js/app.js?v=2027011101"></script>
   <script src="js/team-generator.js?v=2027010201"></script>
   <script src="js/tournament-extras.js?v=2027010201"></script>
 

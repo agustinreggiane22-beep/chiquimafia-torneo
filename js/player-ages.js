@@ -6,5 +6,6 @@ const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 ],byName=new Map();for(const p of players)for(const name of[p[0],...p[4]])byName.set(normalize(name),p);
 function today(value=clock()){const date=new Date(value);if(!Number.isFinite(+date))return '';const parts=new Intl.DateTimeFormat('en',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')}
 function age(name,asOf=today()){const p=byName.get(normalize(name));if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))return null;const [year,month,day]=asOf.split('-').map(Number),valid=new Date(Date.UTC(year,month-1,day));if(valid.getUTCFullYear()!==year||valid.getUTCMonth()!==month-1||valid.getUTCDate()!==day)return null;const years=year-p[1]-(month<p[2]||month===p[2]&&day<p[3]?1:0);return years>=0&&years<=120?years:null}
-return {today,age,list:(asOf=today())=>players.map(p=>({player:p[0],age:age(p[0],asOf)}))};
+function seed(rows){for(const row of rows){if(!/^\d{4}-\d{2}-\d{2}$/.test(row.birthDate||''))continue;const parts=row.birthDate.split('-').map(Number),date=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));if(date.toISOString().slice(0,10)!==row.birthDate)continue;byName.set(normalize(row.player),[row.player,...parts,[]])}}
+return {today,age,seed,list:(asOf=today())=>players.map(p=>({player:p[0],age:age(p[0],asOf)}))};
 });

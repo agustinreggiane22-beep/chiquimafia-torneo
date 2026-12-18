@@ -16,6 +16,9 @@ const BIRTHDAYS_SHEET_NAME = 'Cumpleanos Web';
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || '{}');
+    if(body.action==='createRosterPlayer'){requirePin_(body.pin);return json_({ok:true,...createRosterPlayer_(body.item)})}
+    if(body.action==='listPlayerPositions')return json_({ok:true,items:listPlayerPositions_()});
+    if(body.action==='savePlayerPosition')return json_({ok:true,item:savePlayerPosition_(body.item)});
     if(body.action==='saveMatchParticipation'){requirePin_(body.pin);return json_({ok:true,item:saveMatchParticipation_(body.item)})}
     if(body.action==='addPublishedSubstitute'){requirePin_(body.pin);return json_({ok:true,item:addPublishedSubstitute_(body.item)})}
     if(body.action==='createLiveSession'){requirePin_(body.pin);return json_({ok:true,...createLiveSession_(body.item)})}
@@ -92,8 +95,10 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-12-suplentes-publicados-v1',
-    capabilities: {publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
+    version: '2026-12-posiciones-compartidas-v1',
+    playerPositions: listPlayerPositions_(),
+    playerBirthDates: listPlayerBirthDates_(),
+    capabilities: {sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -1046,3 +1051,48 @@ function previsualizarIngresoMatiBilloUltimoPartido(){
  const item={matchNumber:Number(latest.matchNumber),player:players[0].name,enteredFor:anchor,team,expectedDate:matchDay_(lineup.date),expectedScore:{white:Number(latest.whiteGoals),black:Number(latest.blackGoals)}};PropertiesService.getScriptProperties().setProperty('PREVIEW_BILLO_LUCHO_ENTRY_V1',JSON.stringify({...item,previewAt:new Date().toISOString()}));console.log(JSON.stringify({...item,LuchoSigueRegistrado:true,MatiBilloYaFigura:all.some(p=>participantKey_(p)===participantKey_(item.player))}));return item;
 }
 function registrarIngresoMatiBilloUltimoPartido(){const raw=PropertiesService.getScriptProperties().getProperty('PREVIEW_BILLO_LUCHO_ENTRY_V1');let item;try{item=JSON.parse(raw||'null')}catch{}if(!item||Date.now()-Date.parse(item.previewAt)>86400000)throw new Error('Ejecutá primero previsualizarIngresoMatiBilloUltimoPartido y revisá la fecha y el marcador.');const latest=listResults_().filter(r=>String(r.played)!=='false').sort((a,b)=>Number(b.matchNumber)-Number(a.matchNumber))[0];if(!latest||Number(latest.matchNumber)!==item.matchNumber)throw new Error('Cambió el último partido. Volvé a previsualizar antes de registrar el ingreso.');const result=addPublishedSubstitute_(item);console.log('Ingreso registrado. Lucho conserva su participación y Mati Billo figura en el mismo equipo.');return result}
+
+// Shared playing positions, intentionally editable by roster name without an account.
+// No birthday, photo, score, attendance or voting fields are accepted here.
+const PLAYER_POSITIONS_SHEET_NAME='Posiciones Jugadores Web';
+const PLAYER_POSITIONS_HEADERS=['player','role','secondaryRole','version','updatedAt'];
+function playerPositionRows_(){
+ const sheet=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PLAYER_POSITIONS_SHEET_NAME);if(!sheet)return[];
+ const rows=sheet.getDataRange().getValues(),headers=rows.shift()||[];
+ return rows.filter(r=>r[0]).map(row=>Object.fromEntries(headers.map((h,i)=>[h,row[i]])));
+}
+function listPlayerPositions_(){
+ const active=new Set(listWebPlayers_().filter(p=>p.status!=='deleted').map(p=>participantKey_(p.name)));
+ return playerPositionRows_().filter(p=>active.has(participantKey_(p.player))).map(p=>({player:p.player,role:p.role||'',secondaryRole:p.secondaryRole||'',version:String(p.version||''),updatedAt:p.updatedAt}));
+}
+function savePlayerPosition_(item){return locked_(()=>{
+ item=item||{};
+ if(Object.keys(item).some(k=>!['player','role','secondaryRole','expectedVersion'].includes(k)))throw Error('Este formulario guarda únicamente la posición del jugador.');
+ const player=listWebPlayers_().find(p=>p.status!=='deleted'&&participantKey_(p.name)===participantKey_(item.player))?.name;
+ if(!player)throw Error('Elegí un jugador activo del torneo.');
+ const roles=['','defender','midfielder','forward','utility'],role=String(item.role||''),secondaryRole=String(item.secondaryRole||'');
+ if(!roles.includes(role)||!roles.includes(secondaryRole)||role&&role===secondaryRole)throw Error('Elegí posiciones válidas y diferentes. No hay arqueros fijos.');
+ const previous=playerPositionRows_().find(p=>participantKey_(p.player)===participantKey_(player));
+ if(typeof item.expectedVersion!=='string'||item.expectedVersion!==String(previous?.version||''))throw Error('La posición cambió en otro dispositivo. Tocá Actualizar posición, revisala y volvé a guardar.');
+ const row={player,role,secondaryRole,version:Utilities.getUuid(),updatedAt:new Date().toISOString()},sheet=genericSheet_(PLAYER_POSITIONS_SHEET_NAME,PLAYER_POSITIONS_HEADERS),values=sheet.getDataRange().getValues(),index=values.findIndex((r,i)=>i&&participantKey_(r[0])===participantKey_(player)),saved=PLAYER_POSITIONS_HEADERS.map(h=>row[h]);
+ if(index>0)sheet.getRange(index+1,1,1,saved.length).setValues([saved]);else sheet.appendRow(saved);
+ return row;
+})}
+
+const PLAYER_BIRTH_DATES_SHEET='Datos Jugadores Web';
+function listPlayerBirthDates_(){
+ const sheet=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PLAYER_BIRTH_DATES_SHEET);if(!sheet)return[];
+ const rows=sheet.getDataRange().getValues(),headers=rows.shift(),active=new Set(listWebPlayers_().filter(p=>p.status!=='deleted').map(p=>participantKey_(p.name)));
+ return rows.filter(r=>r[0]&&active.has(participantKey_(r[0]))).map(r=>({player:r[headers.indexOf('player')],birthDate:matchDay_(r[headers.indexOf('birthDate')])}));
+}
+function createRosterPlayer_(item){return locked_(()=>{
+ item=item||{};if(Object.keys(item).some(k=>!['name','role','secondaryRole','birthDate'].includes(k)))throw Error('Completá solamente nombre, nacimiento y posición. Los puntos se calculan desde los partidos.');
+ const name=String(item.name||'').trim();if(!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9 ._'’-]{0,49}$/.test(name))throw Error('Escribí un nombre o apodo de hasta 50 caracteres, sin símbolos especiales.');
+ if(listWebPlayers_().some(p=>participantKey_(p.name)===participantKey_(name)))throw Error('Ese nombre ya existe en el plantel. Elegí un apodo diferente o revisá la lista.');
+ const roles=['','defender','midfielder','forward','utility'],role=String(item.role||''),secondaryRole=String(item.secondaryRole||'');if(!roles.includes(role)||!roles.includes(secondaryRole)||role&&role===secondaryRole)throw Error('Elegí posiciones válidas y diferentes.');
+ const birthDate=String(item.birthDate||'');let birthday=null;
+ if(birthDate){const d=new Date(birthDate+'T12:00:00Z'),today=matchDay_(new Date());if(!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)||!Number.isFinite(+d)||d.toISOString().slice(0,10)!==birthDate||birthDate>today||Number(today.slice(0,4))-Number(birthDate.slice(0,4))>120)throw Error('Revisá la fecha de nacimiento. No puede ser futura ni superar los 120 años.');birthday={day:Number(birthDate.slice(8,10)),month:Number(birthDate.slice(5,7))}}
+ const specs=[[PLAYERS_SHEET_NAME,['name','status','updatedAt']],[PLAYER_POSITIONS_SHEET_NAME,PLAYER_POSITIONS_HEADERS],[PLAYER_BIRTH_DATES_SHEET,['player','birthDate','createdAt']],[BIRTHDAYS_SHEET_NAME,['player','day','month','createdAt']]],snapshots=specs.map(([name,headers])=>{const sheet=genericSheet_(name,headers);return{sheet,rows:sheet.getDataRange().getValues()}}),properties=PropertiesService.getScriptProperties(),wasEnabled=properties.getProperty('BIRTHDAYS_ENABLED');
+ try{const saved=setWebPlayer_(name,'active'),position={player:saved.name,role,secondaryRole,version:Utilities.getUuid(),updatedAt:new Date().toISOString()};snapshots[1].sheet.appendRow(PLAYER_POSITIONS_HEADERS.map(h=>position[h]));if(birthday){snapshots[2].sheet.appendRow([saved.name,birthDate,new Date().toISOString()]);const sheet=snapshots[3].sheet,rows=sheet.getDataRange().getValues(),headers=rows[0],index=rows.findIndex((r,i)=>i&&participantKey_(r[headers.indexOf('player')])===participantKey_(saved.name)),value={player:saved.name,...birthday,createdAt:new Date().toISOString()},row=headers.map(h=>value[h]??'');if(index>0)sheet.getRange(index+1,1,1,row.length).setValues([row]);else sheet.appendRow(row);properties.setProperty('BIRTHDAYS_ENABLED','true')}SpreadsheetApp.flush();return{item:saved,position,birthDates:listPlayerBirthDates_(),birthdays:publicBirthdays_()}}
+ catch(error){for(const snapshot of snapshots){const extra=snapshot.sheet.getLastRow()-snapshot.rows.length;if(extra>0)snapshot.sheet.deleteRows(snapshot.rows.length+1,extra);snapshot.sheet.getRange(1,1,snapshot.rows.length,snapshot.rows[0].length).setValues(snapshot.rows)}properties.setProperty('BIRTHDAYS_ENABLED',wasEnabled||'false');SpreadsheetApp.flush();throw error}
+})}
