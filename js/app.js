@@ -18,10 +18,11 @@ function renderUpcomingMatch(card,match){
 async function featuredMatch(){
  const card=$('#featuredMatch');if(!card)return;
  const regularRounds=Number(CHIQUI_CONFIG.regularSeasonRounds||18),played=data.matches.filter(m=>m.played).sort((a,b)=>b.number-a.number),upcoming=data.matches.filter(m=>!m.played).sort((a,b)=>a.number-b.number);
- if(upcoming.length){card.hidden=false;renderUpcomingMatch(card,upcoming[0]);return}
+ const ratingRecords=await ChiquiGoals.matchRecords().catch(()=>[]),lastRecord=ratingRecords.find(r=>Number(r.matchNumber)===Number(played[0]?.number)),pendingLast=Boolean(lastRecord&&!lastRecord.closed);
+ if(upcoming.length&&!pendingLast){card.hidden=false;renderUpcomingMatch(card,upcoming[0]);return}
  let playoffRows=[];try{playoffRows=await ChiquiGoals.playoffResults()}catch{}
  const playoffMatches=played.filter(m=>Number(m.number)>regularRounds),playoffActive=regularSeasonFinished()&&(playoffMatches.length>0||playoffRows.length>0),match=(playoffActive?playoffMatches[0]:null)||played[0];
- if(!playoffActive&&match?.played){card.hidden=true;card.replaceChildren();return}
+ if(!playoffActive&&match?.played&&lastRecord?.closed===true&&ChiquiRatingsMath.ideal(lastRecord.ratings||[],[],ChiquiSheets.key).length===8){card.hidden=true;card.replaceChildren();return}
  card.hidden=false;
  if(!match){card.className='featured-match';card.innerHTML='<span class="featured-kicker">★ PARTIDO DESTACADO ★</span><h2>Próximamente</h2><p>Todavía no hay una fecha programada.</p>';return}
  let official=[],scorers={names:[],value:0},assists={names:[],value:0},record=null;
