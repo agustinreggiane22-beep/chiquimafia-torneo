@@ -13,3 +13,5 @@ Se retiró también la descarga y espera de la vieja foto de Messi, que ya no se
 Este retiro de la interfaz no exige actualizar Apps Script de producción. Para activar o actualizar el calendario de clubes se mantiene su guía específica. El ingreso Google y la foto compartida siguen pendientes del ID de cliente público y su integración; esta entrega no los presenta como terminados.
 
 Validación: `tests/home-editorial.cjs` comprueba ausencia de noticias en DOM, menú, recursos y peticiones, aun si el backend anterior anuncia esa capacidad. Comprueba resultado único, equipos cargados, ideal cerrado, dos pestañas, tarjetas pequeñas alineadas, primer acceso Mi perfil y cuatro anchos. También se verifican votos/notas, suplentes, calendario de clubes, menú y las 126 pruebas unitarias vigentes. Todas las escrituras de pruebas son simuladas.
+
+Corrección posterior: el usuario pidió restaurar el Inicio anterior y quitar únicamente Noticias. La restauración se documenta en `WEB-DEMO-Y-RESTAURACION-INICIO.md`; sustituye la distribución compacta de Inicio descrita antes en este documento.
