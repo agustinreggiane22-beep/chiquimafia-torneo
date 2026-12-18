@@ -15,3 +15,5 @@ Tres botones:
 Las barras se comparan con la del líder para facilitar la lectura; no expresan porcentaje de participación. No tienen cifras, títulos numéricos ni atributos accesibles con el recuento. La nota del mejor calificado sí se muestra con un decimal.
 
 Verificado: los tres estados, 16 jugadores, roles y capitanes, sábado/horario/cancha, Top 3 sin cifras, mejor nota, cambio inmediato con voto simulado, conservación hasta el cierre, formación de ocho y premios, regreso a equipos, cuatro anchos y cero llamadas a Google. También pasan las dos demos anteriores.
+
+Ajuste compacto: se retira el subtítulo repetido del MVP y se reducen márgenes, relleno y separaciones, conservando el tamaño de los nombres. Caja centra su contenido dentro de la misma altura. El ajuste se aplica solamente al par de tarjetas de la demo que contiene el Top 3. Verificación visual y de medidas en 320, 390, 768 y 1440px: ambas tarjetas tienen la misma altura; en móvil pasan de aproximadamente 320px a 227px, sin desbordamiento y conservando las tres barras y la mejor nota.
