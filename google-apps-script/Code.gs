@@ -21,7 +21,6 @@ function doPost(e) {
     if(body.action==='getLiveSession')return json_({ok:true,session:getLiveSession_(body.token)});
     if(body.action==='applyLiveOperation')return json_({ok:true,session:applyLiveOperation_(body.token,body.operation)});
     if(body.action==='getClubFixtures')return json_({ok:true,...getClubFixtures_(body.clubs,body.month)});
-    if(body.action==='getFootballNews')return json_({ok:true,...getFootballNews_(body.clubs)});
     if(body.action==='getBirthdays')return json_({ok:true,birthdays:publicBirthdays_()});
     if(body.action==='saveBirthday'){requirePin_(body.pin);return json_({ok:true,...saveBirthdayAdmin_(body.item)})}
     if(body.action==='listBirthdaysAdmin'){requirePin_(body.pin);return json_({ok:true,items:rawBirthdays_().map(b=>({player:b.player,day:Number(b.day),month:Number(b.month)}))})}
@@ -92,8 +91,8 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-12-perfil-calendario-clubes-v1',
-    capabilities: {clubFixturesV1:true,footballNewsV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
+    version: '2026-12-inicio-sin-noticias-v1',
+    capabilities: {clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -998,14 +997,6 @@ function saveMatchParticipation_(item){return locked_(()=>{
 })}
 
 function sameRatingDay_(value,day){try{return matchDay_(value)===day}catch{return false}}
-
-// Optional football headlines: lazy reads, cached per club; never changes the tournament.
-function footballNewsText_(value){return String(value||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;|&#39;/g,"'").replace(/&#(\d+);/g,(_,n)=>{const v=Number(n);return v>0&&v<=1114111?String.fromCodePoint(v):''}).replace(/<[^>]*>/g,'').trim()}
-function parseFootballNews_(xml,club){const items=[],blocks=String(xml||'').slice(0,750000).match(/<item\b[^>]*>[\s\S]*?<\/item>/gi)||[];for(const block of blocks.slice(0,40)){const tag=name=>{const match=block.match(new RegExp('<'+name+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+name+'>','i'));return footballNewsText_(match&&match[1])},title=tag('title').slice(0,220),url=tag('link'),published=Date.parse(tag('pubDate')),source=tag('source').slice(0,100);if(!title||!/^https:\/\//i.test(url)||!Number.isFinite(published)||published>Date.now()+3600000||Date.now()-published>31*86400000)continue;items.push({club,title,url,source:source||'Google Noticias',publishedAt:new Date(published).toISOString()});if(items.length===8)break}return items}
-function getFootballNews_(requested){const allowed=['Independiente','Barcelona','Boca Juniors','River Plate','Racing Club','San Lorenzo','Vélez Sarsfield','Real Madrid','Fútbol mundial'];if(!Array.isArray(requested)||!requested.length||requested.length>2||requested.some(c=>!allowed.includes(c)))throw new Error('Elegí hasta dos equipos de la lista.');const selected=[...new Set(requested)],cache=CacheService.getScriptCache(),items=[],unavailable=[];for(const club of selected){const cacheKey='football-news-v1:'+allowed.indexOf(club);try{let rows;const hit=cache.get(cacheKey);if(hit)rows=JSON.parse(hit);else{const query=club==='Fútbol mundial'?'fútbol mundial':club==='Independiente'?'Independiente fútbol Avellaneda':club+' fútbol',response=UrlFetchApp.fetch('https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl=es-419&gl=AR&ceid=AR:es-419',{muteHttpExceptions:true,followRedirects:true});if(response.getResponseCode()!==200)throw new Error('Fuente no disponible');rows=parseFootballNews_(response.getContentText(),club);if(rows.length)cache.put(cacheKey,JSON.stringify(rows),900)}items.push(...rows)}catch(error){unavailable.push(club)}}const seen=new Set(),unique=items.filter(n=>{if(seen.has(n.url))return false;seen.add(n.url);return true}).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));return{items:unique,fetchedAt:new Date().toISOString(),unavailable}}
-
-// Run once from the editor to authorize the optional external-headline connection.
-function probarNoticias(){const result=getFootballNews_(['Fútbol mundial']);if(!result.items.length)throw new Error('No llegaron titulares de la fuente. El torneo sigue funcionando; podés volver a probar más tarde.');console.log('Conexión de noticias lista: '+result.items.length+' titulares recibidos.');return result}
 
 // Club fixtures use a fixed public provider and never create tournament matches.
 function footballClubSources_(){const arg=['arg.1','arg.copa','conmebol.libertadores','conmebol.sudamericana'],esp=['esp.1','esp.copa_del_rey','uefa.champions','uefa.europa'];return{Independiente:{id:'8',leagues:arg},Barcelona:{id:'83',leagues:esp},'Boca Juniors':{id:'5',leagues:arg},'River Plate':{id:'16',leagues:arg},'Racing Club':{id:'15',leagues:arg},'San Lorenzo':{id:'18',leagues:arg},'Vélez Sarsfield':{id:'21',leagues:arg},'Real Madrid':{id:'86',leagues:esp}}}
