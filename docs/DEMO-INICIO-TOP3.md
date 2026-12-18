@@ -2,7 +2,7 @@
 
 Abrir `/?prueba=calificaciones&vista=inicio&diseno=top3&escena=votacion#inicio`.
 
-Esta propuesta está limitada a la demo con `diseno=top3`. No cambia el cuadro de votación de la web real ni la demo anterior. Todo el estado se crea en memoria, sin solicitudes a Apps Script.
+El diseño fue aprobado y aplicado a la web normal. Este enlace conserva la demo con estados ficticios en memoria, sin solicitudes a Apps Script. Ver WEB-INICIO-APLICADO-Y-NOVEDADES.md para el comportamiento real y sus fuentes de datos.
 
 Tres botones:
 
@@ -16,4 +16,4 @@ Las barras se comparan con la del líder para facilitar la lectura; no expresan 
 
 Verificado: los tres estados, 16 jugadores, roles y capitanes, sábado/horario/cancha, Top 3 sin cifras, mejor nota, cambio inmediato con voto simulado, conservación hasta el cierre, formación de ocho y premios, regreso a equipos, cuatro anchos y cero llamadas a Google. También pasan las dos demos anteriores.
 
-Ajuste compacto: se retira el subtítulo repetido del MVP y se reducen márgenes, relleno y separaciones, conservando el tamaño de los nombres. Caja centra su contenido dentro de la misma altura. El ajuste se aplica solamente al par de tarjetas de la demo que contiene el Top 3. Verificación visual y de medidas en 320, 390, 768 y 1440px: ambas tarjetas tienen la misma altura; en móvil pasan de aproximadamente 320px a 227px, sin desbordamiento y conservando las tres barras y la mejor nota.
+Ajuste compacto: se retira el subtítulo repetido del MVP y se reducen márgenes, relleno y separaciones, conservando el tamaño de los nombres. Caja centra su contenido dentro de la misma altura. El ajuste se aplica al par de tarjetas que contiene el Top 3, tanto en la web normal como en la demo. Verificación visual y de medidas en 320, 390, 768 y 1440px: ambas tarjetas tienen la misma altura; en móvil pasan de aproximadamente 320px a 227px, sin desbordamiento y conservando las tres barras y la mejor nota.
