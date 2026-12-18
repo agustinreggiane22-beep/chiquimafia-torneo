@@ -18,9 +18,11 @@ function renderUpcomingMatch(card,match){
 async function featuredMatch(){
  const card=$('#featuredMatch');if(!card)return;
  const regularRounds=Number(CHIQUI_CONFIG.regularSeasonRounds||18),played=data.matches.filter(m=>m.played).sort((a,b)=>b.number-a.number),upcoming=data.matches.filter(m=>!m.played).sort((a,b)=>a.number-b.number);
- if(upcoming.length){renderUpcomingMatch(card,upcoming[0]);return}
+ if(upcoming.length){card.hidden=false;renderUpcomingMatch(card,upcoming[0]);return}
  let playoffRows=[];try{playoffRows=await ChiquiGoals.playoffResults()}catch{}
  const playoffMatches=played.filter(m=>Number(m.number)>regularRounds),playoffActive=regularSeasonFinished()&&(playoffMatches.length>0||playoffRows.length>0),match=(playoffActive?playoffMatches[0]:null)||played[0];
+ if(!playoffActive&&match?.played){card.hidden=true;card.replaceChildren();return}
+ card.hidden=false;
  if(!match){card.className='featured-match';card.innerHTML='<span class="featured-kicker">★ PARTIDO DESTACADO ★</span><h2>Próximamente</h2><p>Todavía no hay una fecha programada.</p>';return}
  let official=[],scorers={names:[],value:0},assists={names:[],value:0},record=null;
  try{
@@ -87,12 +89,14 @@ function renderRecentResults(){
   const card=$('#recentResultCard');if(!card)return;
   if(window.__recentResultTimer){clearInterval(window.__recentResultTimer);window.__recentResultTimer=null}
   const match=[...data.matches].filter(m=>m.played).sort((a,b)=>Number(b.number)-Number(a.number))[0];
+  card.dataset.matchNumber=match?String(match.number):'';
   card.setAttribute('aria-label','Último partido');
   card.classList.remove('result-white','result-black','result-draw');
   if(!match){card.innerHTML='<span>ÚLTIMO PARTIDO</span><strong class="recent-empty">Sin resultados</strong><small>Al publicar el primer partido.</small>';return}
   card.classList.add('result-'+(match.winner==='white'?'white':match.winner==='black'?'black':'draw'));
   const scored=Number.isFinite(match.whiteGoals)&&Number.isFinite(match.blackGoals);
   card.innerHTML=`<span>ÚLTIMO PARTIDO</span><a class="recent-result-link" href="#fechas" data-match-filter="played"><small id="recentResultDate">Fecha ${esc(match.number)}</small><strong id="recentResultScore">${scored?`<span class="score-number score-white">${match.whiteGoals}</span> <em>—</em> <span class="score-number score-black">${match.blackGoals}</span>`:esc(resultText(match.result))}</strong><div class="summary-detail">${scored?'<span class="recent-result-teams"><span>Claro</span><span>Oscuro</span></span>':''}<small id="recentResultWinner">${esc(match.winner==='draw'?'Empate':match.winner==='white'?'Ganó Equipo Claro':match.winner==='black'?'Ganó Equipo Oscuro':resultText(match.result))}</small></div></a>`;
+  window.dispatchEvent(new Event('chiqui:recent-result-rendered'));
 }
 
 function setupFund(){renderRecentResults();$('#fundAmount').textContent='$'+Number(data.fund?.amount||0).toLocaleString('es-AR');$('#fundInput').value=Number(data.fund?.amount||0);const form=$('#fundForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';form.onsubmit=async e=>{e.preventDefault();const msg=$('#fundMessage');try{const saved=await ChiquiGoals.saveFund(Number($('#fundInput').value),sessionStorage.getItem('chiqui_admin_pin'));data.fund=saved;$('#fundAmount').textContent='$'+Number(saved.amount||0).toLocaleString('es-AR');msg.className='form-message success';msg.textContent='Caja actualizada.'}catch(error){msg.className='form-message error';msg.textContent=error.message}};const round=$('#playoffRound');if(round&&!round.querySelector('option[value="third"]')){const option=document.createElement('option');option.value='third';option.textContent='Tercer puesto';round.insertBefore(option,round.querySelector('option[value="final"]'))}}

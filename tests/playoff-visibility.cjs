@@ -22,7 +22,7 @@ const assert=require('node:assert/strict');
    }
    return r.fulfill({json:response,headers:{'access-control-allow-origin':'*'}});
   });
-  const load=async()=>{await page.goto(process.env.CHIQUI_TEST_URL||'http://127.0.0.1:8000/');await page.waitForFunction(()=>document.querySelector('#syncStatus').textContent==='En vivo')};
+  const load=async()=>{await page.goto(process.env.CHIQUI_TEST_URL||'http://localhost:8120/');await page.waitForFunction(()=>document.querySelector('#syncStatus').textContent==='En vivo')};
   const checkHidden=async()=>{
    assert.equal(await page.locator('#playoffs').isVisible(),false);
    assert.equal(await page.locator('#bracket .playoff-duel').count(),0);
@@ -31,14 +31,15 @@ const assert=require('node:assert/strict');
   };
   await load();await checkHidden(); // Scheduled round 18 and a later result do not unlock the bracket.
   state.results.push({...result(18),played:false});await load();await checkHidden();
+  await page.evaluate(()=>ChiquiNavigation.open('administracion'));
   await page.locator('#adminPin').fill('test-pin');await page.locator('#adminLoginForm button').click();
   await page.locator('#resultMatch').fill('18');await page.locator('#resultWhite').fill('0');await page.locator('#resultBlack').fill('0');
   await page.locator('#resultForm button[type="submit"]').click();
   await page.waitForFunction(()=>document.querySelector('#resultMessage').textContent.includes('finalizada'));
+  await page.locator('#openAppMore').click();await page.locator('#appMoreDialog [href="#playoffs"]').click();
   assert.equal(await page.locator('#playoffs').isVisible(),true);
   assert.equal(await page.locator('#bracket .playoff-duel').count(),7);
   assert.equal(await page.locator('#mainNav a[href="#playoffs"]').getAttribute('hidden'),null);
-  await page.locator('#menuButton').click();await page.locator('#mainNav a[href="#playoffs"]').click();
   assert.equal(new URL(page.url()).hash,'#playoffs');
   state.deletedDates.push({matchNumber:18});await load();await checkHidden();
   assert.deepEqual(errors,[]);
