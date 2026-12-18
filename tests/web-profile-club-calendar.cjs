@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{cre
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
  try{
  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),calls=[],errors=[];
- await p.addInitScript(()=>localStorage.setItem('chiquimafia_updates_seen_v1','home-top3-position-20270108'));p.on('pageerror',e=>errors.push(e.message));
+ await p.addInitScript(()=>{Object.defineProperty(window,'ChiquiPlayerAges',{configurable:true,get:()=>window.__ages,set:v=>{window.__ages={...v,today:()=> '2027-01-19'}}})});p.on('pageerror',e=>errors.push(e.message));
  await p.route('https://script.google.com/**',r=>{if(r.request().method()==='GET')return r.fulfill({json:state()});const body=JSON.parse(r.request().postData());calls.push(body);let reply=b.call(body.action,body);if(body.action==='listMatchRecords')reply={...reply,items:state().matchRecords};return r.fulfill({json:reply})});
  const ready=()=>p.waitForFunction(()=>window.chiquiInitialReady?.ok&&!document.documentElement.classList.contains('boot-loading'));
  await p.goto('http://localhost:8120/#inicio');await ready();

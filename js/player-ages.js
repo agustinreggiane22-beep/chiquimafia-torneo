@@ -1,0 +1,10 @@
+/* Read-only ages from the birth dates supplied by the tournament administrator. */
+(function(root,factory){const api=factory(()=>root.ChiquiGoals?.serverTime?.()??Date.now());if(typeof module==='object'&&module.exports)module.exports=api;else root.ChiquiPlayerAges=api})(typeof window!=='undefined'?window:globalThis,function(clock){
+'use strict';
+const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''),players=[
+ ['AgusReggi',2001,4,22,[]],['Nacho',2006,10,11,[]],['Matute',2001,12,21,['Matu']],['Gonza',2010,3,10,[]],['Axel',1999,7,15,[]],['AgusK',2004,9,18,['Agustin K']],['Joaco',2006,12,21,['JoacoReggi','Joaquin Reggi']],['Diego',2003,11,2,[]],['Lauty',2006,11,20,['Lauti','Lautaro']],['Valen',2007,3,22,[]],['Pablo',2001,11,26,[]],['Kevin',2001,1,22,[]],['Nico',2006,7,26,[]],['Billo',2001,3,29,['Mati Billo']],['Augusto',2001,5,7,[]],['Dario',2000,7,26,[]],['Franco',2001,1,22,[]],['Lihu',2006,7,6,['Lihuel']],['Lucas',1999,11,26,[]],['Jonas',2010,8,12,[]],['Loria',2006,11,17,[]],['Lucho',2006,12,23,[]],['Gero',2002,5,10,[]],['Maik',2002,10,11,[]],['Elias',2007,2,22,[]]
+],byName=new Map();for(const p of players)for(const name of[p[0],...p[4]])byName.set(normalize(name),p);
+function today(value=clock()){const date=new Date(value);if(!Number.isFinite(+date))return '';const parts=new Intl.DateTimeFormat('en',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')}
+function age(name,asOf=today()){const p=byName.get(normalize(name));if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))return null;const [year,month,day]=asOf.split('-').map(Number),valid=new Date(Date.UTC(year,month-1,day));if(valid.getUTCFullYear()!==year||valid.getUTCMonth()!==month-1||valid.getUTCDate()!==day)return null;const years=year-p[1]-(month<p[2]||month===p[2]&&day<p[3]?1:0);return years>=0&&years<=120?years:null}
+return {today,age,list:(asOf=today())=>players.map(p=>({player:p[0],age:age(p[0],asOf)}))};
+});
