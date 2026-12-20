@@ -72,7 +72,7 @@
   $('#openLiveScore').disabled=!matches.length;$('#liveScoreAvailability').hidden=Boolean(matches.length);
   if(dialog.open)loadSelected();
   const joinToken=new URLSearchParams(location.search).get('anotar');
-  if(joinToken&&!joining){joining=true;$('#sharedReentry').hidden=false;$('#sharedJoinError').textContent='Abriendo el partido…';shared.join(joinToken).then(()=>{$('#sharedJoinError').textContent='';open()}).catch(error=>{$('#sharedJoinError').textContent=error.message})}
+  if(joinToken&&!shared.active()&&!joining)joinFromLink(joinToken);
  }
  async function keepAwake(){
   if(!dialog.open||document.visibilityState!=='visible'||!navigator.wakeLock?.request||wakeLock)return;
@@ -85,7 +85,8 @@
  }
  $('#liveFullscreen').addEventListener('click',toggleFullscreen);
  document.addEventListener('fullscreenchange',updateFullscreen);
- function open(){if(!authorized()||!matches.length)return;loadSelected();dialog.showModal();document.body.classList.add('live-score-open');updateFullscreen();keepAwake();}
+ function joinFromLink(value){if(joining)return;joining=true;$('#sharedReentry').hidden=false;$('#reopenSharedScore').textContent='Abriendo partido…';$('#sharedJoinError').textContent='Consultando las anotaciones del enlace…';shared.join(value).then(joined=>{if(!joined){$('#sharedJoinError').textContent='No se abrió el compartido. Tus anotaciones locales se conservaron.';return}$('#sharedJoinError').textContent='';open()}).catch(error=>{$('#sharedJoinError').textContent=error.message+' No se abrió un marcador vacío.'}).finally(()=>{joining=false;$('#reopenSharedScore').textContent=shared.active()?'Abrir marcador':'Reintentar conexión'})}
+ function open(){const linkToken=new URLSearchParams(location.search).get('anotar');if(linkToken&&!shared?.active()){joinFromLink(linkToken);return}if(!authorized()||!matches.length)return;loadSelected();if(!dialog.open)dialog.showModal();document.body.classList.add('live-score-open');updateFullscreen();keepAwake();}
  function close(){if(dialog.open)dialog.close();}
  function chooseAssist(id){
   if(!authorized()||!draft||draft.published||!ChiquiGoals.supportsAssists())return;
@@ -177,16 +178,18 @@
  window.addEventListener('online',render);window.addEventListener('offline',render);
  function applySharedSnapshot(snapshot){
   current=matches.find(m=>m.number===snapshot.matchNumber)||{number:snapshot.matchNumber,date:snapshot.date,white:snapshot.white,black:snapshot.black,played:false};
+  if(!matches.some(m=>m.number===snapshot.matchNumber))matches.push(current);
+  if(![...$('#liveMatchSelect').options].some(o=>o.value===String(snapshot.matchNumber))){const option=document.createElement('option');option.value=String(snapshot.matchNumber);option.textContent='Fecha '+snapshot.matchNumber+' · Compartida';$('#liveMatchSelect').appendChild(option)}
   $('#liveMatchSelect').value=String(snapshot.matchNumber);
-  save({version:1,number:current.number,date:current.date,white:[...snapshot.white],black:[...snapshot.black],events:snapshot.events,published:snapshot.closed});
+  save({version:1,sharedSessionId:snapshot.id,number:current.number,date:current.date,white:[...snapshot.white],black:[...snapshot.black],events:snapshot.events,published:snapshot.closed});
   if(snapshot.closed){assistEvent=null;$('#liveAssistPanel').hidden=true}
   render();
  }
- shared?.init({snapshot:applySharedSnapshot,status:text=>{$('#liveScoreSaveStatus').textContent=text},error:text=>message(text,true)});
+ shared?.init({localDraft:snapshot=>{const match=matches.find(m=>m.number===snapshot.matchNumber)||{number:snapshot.matchNumber,date:snapshot.date,white:snapshot.white,black:snapshot.black};return read(match)},snapshot:applySharedSnapshot,status:text=>{$('#liveScoreSaveStatus').textContent=text},error:text=>message(text,true)});
  $('#shareLiveScore').addEventListener('click',async()=>{
   if(!adminAuthorized()||!current||!draft)return;
   const button=$('#shareLiveScore');button.disabled=true;
-  try{await shared.create(current,draft);message('Compartí el enlace solo con quien te ayudará. Ambos pueden anotar: coordinen quién registra cada gol. Antes de publicar, los dos deben terminar de sincronizar.')}catch(error){message(error.message,true)}finally{button.disabled=false}
+  try{const created=await shared.create(current,draft);if(!created){message('No se cambió el marcador. Las anotaciones de este dispositivo siguen guardadas.');return}message('Compartí el enlace solo con quien te ayudará. Ambos pueden anotar: coordinen quién registra cada gol. Antes de publicar, los dos deben terminar de sincronizar.')}catch(error){message(error.message,true)}finally{button.disabled=false}
  });
  $('#reopenSharedScore').addEventListener('click',open);
  window.ChiquiLiveScore={goalEventsForResult,scorersForResult,setMatches,noteOfficialResult};

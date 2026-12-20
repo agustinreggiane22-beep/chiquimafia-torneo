@@ -13,7 +13,7 @@
   </script>
   <style>#siteBootLoader{display:none}.boot-loading #siteBootLoader{display:flex;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;flex-direction:column;background:#081b2b;color:#f0f7fc}.boot-loading .app-shell,.boot-loading .site-app-nav{visibility:hidden}.boot-loading body{overflow:hidden}</style>
   <link rel="preload" href="assets/home-argentina-2022.jpg" as="image">
-  <link rel="stylesheet" href="css/site-bc837085fb8e.css">
+  <link rel="stylesheet" href="css/site-2f8121c82dc4.css">
 </head>
 <body>
   <div id="siteBootLoader" class="site-boot-loader boot-motion-on" role="status" aria-live="polite" aria-label="Cargando el torneo"><div class="boot-logo-stage" aria-hidden="true"><div class="boot-logo-coin"><img class="boot-logo-edge" style="--depth:-4px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-edge" style="--depth:-2px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-edge" style="--depth:0px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-edge" style="--depth:2px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-edge" style="--depth:4px" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"><img class="boot-logo-front" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async" fetchpriority="high"><img class="boot-logo-back" src="assets/tournament-crest-480.webp" width="320" height="320" alt="" decoding="async"></div></div><strong>CHIQUIMAFIA TORNEO</strong><p id="siteBootStatus">Preparando la cancha…</p><div class="boot-loading-track" aria-hidden="true"><span></span></div><button id="enterWhileLoading" type="button" hidden>Entrar mientras carga</button></div>
@@ -172,10 +172,11 @@
     </main>
     <footer><strong>CHIQUIMAFIA TORNEO</strong><span>Datos sincronizados desde Google Sheets</span></footer>
   </div>
+  <dialog id="sharedTransferDialog" class="shared-transfer-dialog" aria-labelledby="sharedTransferTitle"><h2 id="sharedTransferTitle">Revisar anotaciones antes de compartir</h2><p id="sharedTransferSummary"></p><p class="shared-transfer-warning">No se reemplazan tus anotaciones automáticamente. Guardamos una copia en este dispositivo. Si el partido ya tiene goles compartidos, seleccioná solo los que todavía falten para no contarlos dos veces.</p><div id="sharedTransferGoals"></div><details><summary>Ver goles que ya están compartidos</summary><ol id="sharedTransferRemoteGoals"></ol></details><div class="shared-transfer-actions"><button id="sharedTransferImport" type="button">Enviar goles seleccionados</button><button id="sharedTransferRemote" type="button">Abrir compartido conservando mi copia</button><button id="sharedTransferDownload" type="button">Descargar copia de mis anotaciones</button><button id="sharedTransferCancel" type="button">Cancelar y conservar mis anotaciones</button></div></dialog>
   <aside id="sharedReentry" class="shared-reentry" hidden><span>Anotador compartido</span><button id="reopenSharedScore" type="button">Abrir marcador</button><span id="sharedJoinError" role="status"></span></aside>
   <dialog id="liveScoreDialog" aria-labelledby="liveScoreTitle">
     <header class="live-score-header"><div><h2 id="liveScoreTitle">Marcador del partido</h2><span id="liveScoreSaveStatus">Guardado en este celular</span></div><div class="live-score-header-actions"><button id="shareLiveScore" type="button" hidden>Compartir anotador</button><button id="closeLiveScore" type="button">Cerrar</button></div></header>
-    <div id="sharedSessionBar" class="shared-session-bar" hidden><span id="sharedSyncStatus" role="status"></span><input id="sharedLink" readonly aria-label="Enlace del anotador compartido"><button id="sharedCopyLink" type="button">Copiar enlace</button><button id="sharedSync" type="button">Sincronizar</button><button id="sharedResolve" type="button" hidden>Usar versión compartida</button></div>
+    <div id="sharedSessionBar" class="shared-session-bar" hidden><span id="sharedSyncStatus" role="status"></span><input id="sharedLink" readonly aria-label="Enlace del anotador compartido"><button id="sharedCopyLink" type="button">Copiar enlace</button><button id="sharedSync" type="button">Sincronizar</button><button id="sharedAdminAccess" type="button" hidden>Soy administrador · publicar</button><button id="sharedResolve" type="button" hidden>Usar versión compartida</button></div>
     <div class="live-score-content"><label class="live-match-label">Partido<select id="liveMatchSelect" aria-label="Partido del marcador en vivo"></select></label>
       <div class="live-scoreboard" aria-live="polite" aria-atomic="true"><div><small>⚪ Claro</small><strong id="liveWhiteScore">0</strong></div><span aria-hidden="true">—</span><div><small>⚫ Oscuro</small><strong id="liveBlackScore">0</strong></div></div>
       <p id="liveLastGoal">Tocá al jugador que hizo el gol.</p>
@@ -195,8 +196,8 @@
   <script src="js/sheets.js?v=2026122601"></script>
   <script src="js/goals.js?v=2027011201"></script>
   <script src="js/shared-positions.js?v=2027011101"></script>
-  <script src="js/shared-score.js?v=2026122301"></script>
-  <script src="js/live-score.js?v=2026122301"></script>
+  <script src="js/shared-score.js?v=2027011401"></script>
+  <script src="js/live-score.js?v=2027011401"></script>
   <script src="js/birthdays.js?v=2026120101"></script>
   <script src="js/birthday-admin.js?v=2026113002"></script>
   <script src="js/tournament-extras-model.js?v=2026122701"></script>
@@ -210,7 +211,7 @@
   <script src="js/tournament-extras.js?v=2027010201"></script>
 
   <script src="js/app-navigation.js?v=2026123001"></script>
-  <script src="js/site-updates.js?v=2027010901"></script>
+  <script src="js/site-updates.js?v=2027011401"></script>
   <script src="js/match-participation.js?v=2027011001"></script>
   <script src="js/published-substitutes.js?v=2027011201"></script>
 </body>
