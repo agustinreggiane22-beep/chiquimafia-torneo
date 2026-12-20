@@ -98,10 +98,10 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-12-moderacion-notas-v2',
+    version: '2026-12-cierre-domingo20-v1',
     playerPositions: listPlayerPositions_(),
     playerBirthDates: listPlayerBirthDates_(),
-    capabilities: {ratingModerationV2:true,ratingModerationV1:true,publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
+    capabilities: {sundayVotingDeadlineV1:true,ratingModerationV2:true,ratingModerationV1:true,publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -522,7 +522,7 @@ function votingWindow_(value) {
   const iso=matchDay_(value),day=new Date(iso+'T12:00:00Z');
   // Saturday of the match's Monday–Sunday week, in Argentine time (UTC−3).
   const weekday=day.getUTCDay();day.setUTCDate(day.getUTCDate()+(weekday===0?-1:6-weekday));
-  const opensAt=new Date(day.toISOString().slice(0,10)+'T19:00:00-03:00'),closesAt=new Date(opensAt.getTime()+48*60*60*1000);
+  const opensAt=new Date(day.toISOString().slice(0,10)+'T19:00:00-03:00'),closesAt=new Date(opensAt.getTime()+25*60*60*1000);
   return {opensAt:opensAt.toISOString(),closesAt:closesAt.toISOString()};
 }
 function validateScorers_(items,lineup,whiteGoals,blackGoals) {
@@ -614,15 +614,16 @@ function voteMvp_(item) {
     SpreadsheetApp.flush();return saved;
   });
 }
-// Advance only unresolved windows created under the former 20:00 rule.
+// Shorten only unresolved standard 48-hour windows to Sunday 20:00 Argentina.
 // Ballots, completed MVPs and custom windows are preserved.
 function migrateMvpSchedule_() {
-  const properties=PropertiesService.getScriptProperties(),flag='MVP_WINDOW_19H_MIGRATED';
+  const properties=PropertiesService.getScriptProperties(),flag='MVP_WINDOW_SUNDAY_20H_MIGRATED';
   if(properties.getProperty(flag)==='true')return;
   const revised=record=>{
-    if(record.closed)return null;
+    if(record.closed||(record.mvpReopenHistory||[]).length)return null;
     let window;try{window=votingWindow_(record.matchDate)}catch{try{window=votingWindow_(matchLineup_(record.matchNumber).date)}catch{return null}}
-    return Date.parse(record.opensAt)===Date.parse(window.opensAt)+3600000&&Date.parse(record.closesAt)===Date.parse(window.closesAt)+3600000?window:null;
+    const opening=Date.parse(window.opensAt),savedOpen=Date.parse(record.opensAt),savedClose=Date.parse(record.closesAt);
+    return [0,3600000].some(shift=>savedOpen===opening+shift&&savedClose===opening+shift+48*3600000)?window:null;
   };
   if(!rawMatchRecords_().some(revised)){properties.setProperty(flag,'true');return}
   return locked_(()=>{
