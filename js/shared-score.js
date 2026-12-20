@@ -41,17 +41,20 @@
   return new Promise(resolve=>{let result={kind:'cancel',events:[]};const finish=value=>{result=value;dialog.close()};button.onclick=()=>finish({kind:'import',events:[...dialog.querySelectorAll('[data-transfer-goal]:checked')].map(input=>missing[Number(input.dataset.transferGoal)])});$('#sharedTransferRemote').onclick=()=>finish({kind:'remote',events:[]});$('#sharedTransferCancel').onclick=()=>finish(result);dialog.addEventListener('close',()=>{reviewing=false;resolve(result)},{once:true});dialog.showModal()});
  }
  async function join(sharedToken){
-  const saved=cached(sharedToken);if(saved&&!navigator.onLine){activate(sharedToken,saved.session);return true}
+  const joinRound=generation;const saved=cached(sharedToken);if(saved&&!navigator.onLine){activate(sharedToken,saved.session);return true}
   let result;try{result=await request('getLiveSession',{token:sharedToken})}catch(error){if(!saved)throw error;activate(sharedToken,saved.session);connectionError=true;status();callbacks.error?.('Se recuperaron las anotaciones guardadas. Falta conexión para sincronizar.');return true}
+  if(generation!==joinRound)return false;
   const local=callbacks.localDraft?.(result.session);let decision={kind:'remote',events:[]};
   if(local?.events?.length&&!saved&&local.sharedSessionId!==result.session.id)decision=await reviewTransfer(result.session,local);
-  if(decision.kind==='cancel')return false;activate(sharedToken,result.session,decision.events);await sync();return true;
+  if(decision.kind==='cancel'||generation!==joinRound)return false;activate(sharedToken,result.session,decision.events);await sync();return true;
  }
  async function create(match,draft){
-  if(!hasAdmin())return false;backupDraft(draft);
+  if(!hasAdmin())return false;const createRound=generation;backupDraft(draft);
   const result=await request('createLiveSession',{pin:sessionStorage.getItem('chiqui_admin_pin'),item:{matchNumber:match.number,events:draft.events}}),missing=draft.events.filter(e=>!result.session.events.some(r=>r.id===e.id));
-  const decision=missing.length?await reviewTransfer(result.session,draft):{kind:'remote',events:[]};if(decision.kind==='cancel')return false;activate(result.token,result.session,decision.events);await sync();return true;
+  if(generation!==createRound)return false;
+  const decision=missing.length?await reviewTransfer(result.session,draft):{kind:'remote',events:[]};if(decision.kind==='cancel'||generation!==createRound)return false;activate(result.token,result.session,decision.events);await sync();return true;
  }
+ async function importDraft(draft){if(!active())throw Error('Abrí primero el anotador compartido.');const choice=await reviewTransfer(optimistic(),draft);if(choice.kind==='cancel')return false;if(choice.kind==='import'){backupDraft(draft);const ops=choice.events.map(event=>({type:'add',event,id:id()})),before=[...pending];pending.push(...ops);try{persist()}catch(error){pending=before;throw error}emit();await sync()}return true}
  function enqueue(operation){if(!active()||session.closed)throw Error('El anotador compartido ya está cerrado.');const op={...operation,id:id()};pending.push(op);try{persist()}catch(error){pending.pop();throw error}emit();sync()}
  function sync(){
   if(busy)return syncPromise||Promise.resolve(false);if(!active()||!navigator.onLine){status();return Promise.resolve(false)}
@@ -72,5 +75,5 @@
  $('#sharedAdminAccess').addEventListener('click',()=>{$('#liveScoreDialog').close();window.ChiquiNavigation?.open('administracion');$('#adminPin').focus()});
  $('#sharedResolve').addEventListener('click',()=>{if(!rejection||!confirm(rejection+' ¿Aceptar la versión compartida para este cambio? Se conservará una copia del cambio rechazado en este celular.'))return;const backup=JSON.parse(localStorage.getItem(localKey()+':rechazados')||'[]');backup.push({operation:pending[0],reason:rejection});localStorage.setItem(localKey()+':rechazados',JSON.stringify(backup));pending.shift();rejection='';persist();emit();sync()});
  window.addEventListener('online',()=>{status();sync()});window.addEventListener('offline',status);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});setInterval(()=>{if(active()&&$('#liveScoreDialog').open&&document.visibilityState==='visible')sync()},4000);
- window.ChiquiSharedScore={active,create,join,enqueue,sync,canPublish,restore,detach,updateStatus:status,snapshot:optimistic,pendingCount:()=>pending.length,closed:()=>Boolean(session?.closed),init:handlers=>{callbacks=handlers}};
+ window.ChiquiSharedScore={active,create,join,importDraft,enqueue,sync,canPublish,restore,detach,updateStatus:status,snapshot:optimistic,pendingCount:()=>pending.length,closed:()=>Boolean(session?.closed),init:handlers=>{callbacks=handlers}};
 })();

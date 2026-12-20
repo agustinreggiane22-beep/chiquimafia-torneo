@@ -9,3 +9,7 @@
 .app-more-dialog[open]{animation:app-menu-reveal .18s ease-out}.site-app-nav>[aria-current] .app-nav-symbol{animation:app-nav-select .22s ease-out}@keyframes app-menu-reveal{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes app-nav-select{from{transform:translateY(1px) scale(.9)}to{transform:translateY(-1px) scale(1)}}@media(prefers-reduced-motion:reduce){.app-more-dialog[open],.site-app-nav>[aria-current] .app-nav-symbol{animation:none}}
 /* Screens, not a long stack of every section. Hidden attributes keep their original meaning. */
 body.app-tabs .page-section:not(.active-section){display:none!important}body.app-tabs .page-section[hidden]{display:none!important}body.app-tabs .page-section.active-section{min-height:calc(100dvh - 175px)}body.app-tabs #inicio.active-section{min-height:unset}body.app-tabs .content-section{padding-top:32px}body.app-tabs .site-app-nav [aria-current="page"]{background:#d5eef9;color:#123c56}
+
+/* The bottom navigation already provides the mobile menu, including More. */
+.has-app-navigation #menuButton{display:none!important}
+@media(max-width:800px){.has-app-navigation #mainNav{display:none!important}}

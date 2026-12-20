@@ -25,3 +25,15 @@ El cambio es exclusivamente del cliente web y usa las acciones existentes de App
 `tests/shared-score-handoff.cjs` reproduce el traspaso tardío de un 2–1 frente a un compartido 0–0, la conservación de copias, la apertura en otro navegador, el enlace devuelto por un ayudante y la publicación por PIN desde ese dispositivo. También cubre conexión fallida, copia bloqueada hasta confirmar, elección de goles sobre un compartido no vacío, cancelación, revisión de un borrador al abrir un enlace e imposibilidad de abrir un marcador vacío con un enlace inválido.
 
 `tests/shared-score-flow.cjs` sigue verificando edición concurrente, asistencias, desconexión, recarga, reintentos sin duplicar, conflictos y cierre al publicar. Todas las pruebas escriben únicamente en un servidor simulado.
+
+## Sin enlace previo: ayudante y archivo
+
+En Más → Anotar como ayudante, otra persona puede registrar un partido desde la web sin PIN ni enlace de antemano. Necesita que el administrador haya cargado los equipos. El modo es local: no puede publicar resultados ni crear sesiones administrativas. Guarda goles y asistencias en su dispositivo.
+
+Al tocar Enviar anotaciones se abre el menú del teléfono para compartir un archivo JSON, cuando el navegador permite enviar archivos. En caso contrario se descarga para enviarlo como documento por el medio que el usuario elija. Contiene fecha, equipos, goles, pases e identificadores; no contiene PIN, tokens ni secretos. No se envía automáticamente a terceros.
+
+El organizador entra con su PIN, toca Recibir anotaciones de otro celular y elige el archivo. Se comprueban formato, tamaño, fecha, jugadores de ambos equipos, goles repetidos y validez de goleadores y pases. Se muestra el resultado recibido y el que tenía el dispositivo. La confirmación importa las notas, conservando copia de las anteriores; todavía no publica el resultado. Después se revisa el marcador y se publica desde el formulario oficial habitual.
+
+Si ya se está trabajando en una sesión compartida de esa fecha, se utiliza la comparación de goles del anotador para incorporar solo los que falten. Los archivos de partidos ya publicados, de otra fecha o con equipos distintos se rechazan para revisión, sin alterar los resultados.
+
+`tests/score-handoff.test.cjs` verifica la lista de campos exportados y las validaciones. `tests/helper-file-handoff.cjs` registra un 2–1 completo como ayudante sin PIN ni enlace, descarga el archivo y lo importa y publica desde otro navegador independiente. Verifica las asistencias y que no se haya creado una sesión compartida ni escrito resultados antes de la revisión administrativa.

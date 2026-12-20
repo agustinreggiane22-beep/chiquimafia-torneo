@@ -3,10 +3,10 @@
  const $=selector=>document.querySelector(selector),dialog=$('#liveScoreDialog');
  if(!dialog)return;
  const PREFIX='chiquimafia_live_score_v1:',esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
- let matches=[],current=null,draft=null,wakeLock=null,assistEvent=null,joining=false,ownsFullscreen=false;
+ let matches=[],current=null,draft=null,wakeLock=null,assistEvent=null,joining=false,ownsFullscreen=false,helperMode=false;
  const shared=window.ChiquiSharedScore;
  const adminAuthorized=()=>!$('#adminPanel').hidden&&Boolean(sessionStorage.getItem('chiqui_admin_pin'));
- const authorized=()=>adminAuthorized()||Boolean(shared?.active());
+ const authorized=()=>adminAuthorized()||helperMode||Boolean(shared?.active());
  const key=match=>PREFIX+match.number+':'+String(match.date||'sin-fecha').slice(0,10);
  const score=value=>value.events.reduce((total,event)=>(total[event.team]++,total),{white:0,black:0});
  const message=(text,error=false)=>{const node=$('#liveScoreMessage');node.textContent=text;node.classList.toggle('error',error)};
@@ -34,6 +34,7 @@
   $('#liveUndo').disabled=!available||!draft.events.length||draft.published;
   $('#liveReview').hidden=!adminAuthorized();$('#liveReview').disabled=!available;$('#liveReopen').hidden=!draft?.published||Boolean(shared?.active());
   $('#liveReset').hidden=Boolean(shared?.active());$('#liveMatchSelect').disabled=Boolean(shared?.active())&&!adminAuthorized();
+  $('#exportLocalScore').hidden=!available;
   $('#shareLiveScore').hidden=!adminAuthorized()||draft?.published||Boolean(shared?.active())||!ChiquiGoals.supportsSharedLive?.();
   $('#liveScoreSaveStatus').textContent=available?(draft.published?'Resultado publicado · anotaciones guardadas':(navigator.onLine?'':'Sin conexión · ')+'Guardado en este celular'):'Sin anotaciones disponibles';
   for(const team of ['white','black']){
@@ -54,6 +55,7 @@
    if(shared.snapshot().matchNumber===current.number&&!(shared.closed()&&current.played&&adminAuthorized())){applySharedSnapshot(shared.snapshot());shared.sync();return}
    shared.detach();
   }
+  if(!shared?.active())shared?.detach();
   if(!current.played&&shared?.restore(current))return;
   try{
    draft=read(current);if(!draft)save(fresh(current));
@@ -192,5 +194,14 @@
   try{const created=await shared.create(current,draft);if(!created){message('No se cambió el marcador. Las anotaciones de este dispositivo siguen guardadas.');return}message('Compartí el enlace solo con quien te ayudará. Ambos pueden anotar: coordinen quién registra cada gol. Antes de publicar, los dos deben terminar de sincronizar.')}catch(error){message(error.message,true)}finally{button.disabled=false}
  });
  $('#reopenSharedScore').addEventListener('click',open);
+ $('#openHelperScore').addEventListener('click',event=>{event.preventDefault();if(!matches.length){alert('Todavía no hay equipos cargados para anotar.');return}if(shared.active()&&shared.pendingCount()){alert('Primero sincronizá las anotaciones pendientes del partido compartido.');return}shared.detach();const localUrl=new URL(location.href);localUrl.searchParams.delete('anotar');history.replaceState(null,'',localUrl);const more=$('#appMoreDialog');if(more.open)more.close();helperMode=true;const next=matches.find(m=>!m.played);if(next)$('#liveMatchSelect').value=String(next.number);open();message('Modo ayudante: las anotaciones quedan en este dispositivo. Al terminar, tocá Enviar anotaciones y mandá el archivo al organizador. No podés publicar resultados sin su PIN.')});
+ $('#exportLocalScore').addEventListener('click',async()=>{if(!authorized()||!draft)return;try{const payload=ChiquiScoreHandoff.pack(draft,ChiquiTournamentExtras.iso(draft.date)),file=new File([JSON.stringify(payload,null,2)],'anotaciones-fecha-'+draft.number+'.json',{type:'application/json'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Anotaciones de la fecha '+draft.number});message('Archivo compartido. El organizador debe cargarlo en Recibir anotaciones y revisar antes de publicar.')}else{const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Archivo descargado. Mandalo por WhatsApp o correo como archivo al organizador. Él lo carga desde Administración → Recibir anotaciones de otro celular.')}}catch(error){if(error.name!=='AbortError')message(error.message,true)}});
+ $('#receiveScoreFile').addEventListener('click',()=>{if(adminAuthorized())$('#scoreFileInput').click()});
+ let incomingFile=null,incomingMatch=null;
+ $('#scoreFileInput').addEventListener('change',async event=>{const input=event.target,file=input.files[0],status=$('#scoreFileMessage');if(!file||!adminAuthorized())return;try{if(file.size>200000)throw Error('El archivo es demasiado grande. Pedile al ayudante el archivo de anotaciones .json.');const value=ChiquiScoreHandoff.unpack(await file.text()),match=matches.find(m=>m.number===value.number);if(!match)throw Error('Primero cargá los equipos de esa fecha en la web.');if(match.played)throw Error('Este partido ya tiene resultado publicado. Revisá sus anotaciones oficiales antes de corregirlo.');incomingFile=ChiquiScoreHandoff.validate(value,{...match,date:ChiquiTournamentExtras.iso(match.date)});incomingMatch=match;const old=read(match),totals=score(incomingFile),oldTotals=old?score(old):{white:0,black:0};$('#scoreFileReviewSummary').textContent='Fecha '+match.number+' · '+incomingFile.date+' · Archivo: Claro '+totals.white+'–'+totals.black+' Oscuro ('+incomingFile.events.length+' goles). En este dispositivo: '+oldTotals.white+'–'+oldTotals.black+'.';$('#scoreFileReviewGoals').innerHTML=incomingFile.events.map(e=>'<li>'+esc((e.team==='white'?'Claro':'Oscuro')+' · '+(e.player||'Goleador pendiente')+(e.assist?' · Pase: '+e.assist:''))+'</li>').join('')||'<li>Sin goles</li>';$('#scoreFileConfirm').checked=false;$('#scoreFileAccept').disabled=true;status.textContent='';$('#scoreFileReviewDialog').showModal()}catch(error){status.textContent=error.message;status.className='form-message error'}finally{input.value=''}});
+ $('#scoreFileConfirm').onchange=()=>$('#scoreFileAccept').disabled=!$('#scoreFileConfirm').checked;
+ $('#scoreFileCancel').onclick=()=>$('#scoreFileReviewDialog').close();
+ $('#scoreFileAccept').onclick=async()=>{if(!adminAuthorized()||!incomingFile||!incomingMatch||!$('#scoreFileConfirm').checked)return;const button=$('#scoreFileAccept');button.disabled=true;try{const match=incomingMatch,value=incomingFile,old=read(match);if(old)localStorage.setItem(PREFIX+'copia-recibida:'+match.number+':'+Date.now(),JSON.stringify(old));$('#scoreFileReviewDialog').close();if(!shared.active())shared.restore(match);if(shared.active()&&Number(shared.snapshot().matchNumber)===match.number){if(!await shared.importDraft(value))return}else{shared.detach();const localUrl=new URL(location.href);localUrl.searchParams.delete('anotar');history.replaceState(null,'',localUrl);current=match;$('#liveMatchSelect').value=String(match.number);save({...value,date:match.date,published:false})}open();message('Anotaciones recibidas. Revisá el marcador y los goleadores; después tocá Revisar y publicar. Todavía no se publicó el resultado.')}catch(error){$('#scoreFileMessage').textContent=error.message;$('#scoreFileMessage').className='form-message error'}finally{button.disabled=false}};
+
  window.ChiquiLiveScore={goalEventsForResult,scorersForResult,setMatches,noteOfficialResult};
 })();
