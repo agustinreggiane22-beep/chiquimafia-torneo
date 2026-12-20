@@ -11,3 +11,5 @@ El equipo de la fecha provisorio aparece al llegar a 14 votos, si hay ocho jugad
 Pruebas: selección de efectos y umbral de 14 votos en `tests/match-element-effects.test.cjs`; transición con 13/14 votos y cierre en `tests/home-vote-summary.cjs`. Las pruebas del navegador usan datos simulados.
 
 En Inicio, al aparecer el equipo provisorio o definitivo, reemplaza al resultado grande. La tarjeta compacta junto a la caja muestra siempre el resultado, incluso mientras se vota. Antes de alcanzar los 14 votos se conserva el resultado grande; si hay una próxima fecha confirmada y la votación anterior ya cerró, se priorizan sus equipos. La transición no espera un cambio de premios ni una recarga manual.
+
+Orden del Inicio: estado de la temporada, fila compacta de resultado y caja, equipo de la fecha, y otros paneles disponibles. Los dos cuadros permanecen juntos en la misma fila.
