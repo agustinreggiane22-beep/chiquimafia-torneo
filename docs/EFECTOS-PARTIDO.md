@@ -12,4 +12,4 @@ Pruebas: selección de efectos y umbral de 14 votos en `tests/match-element-effe
 
 En Inicio, al aparecer el equipo provisorio o definitivo, reemplaza al resultado grande. La tarjeta compacta junto a la caja muestra siempre el resultado, incluso mientras se vota. Antes de alcanzar los 14 votos se conserva el resultado grande; si hay una próxima fecha confirmada y la votación anterior ya cerró, se priorizan sus equipos. La transición no espera un cambio de premios ni una recarga manual.
 
-Orden del Inicio con equipo publicado: estado de la temporada, fila compacta de resultado y caja y equipo de la fecha. Antes de publicarse el equipo, la fila de resultado y caja permanece debajo del resultado grande. La fila cambia de posición automáticamente al aparecer el equipo provisorio con 14 votos o el definitivo al cerrar; conserva sus dos cuadros juntos, sus datos y sus enlaces.
+Orden del Inicio: estado de la temporada, fila compacta de resultado y caja, equipo de la fecha, y otros paneles disponibles. Los dos cuadros permanecen juntos en la misma fila.
