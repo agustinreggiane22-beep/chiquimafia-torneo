@@ -16,6 +16,8 @@ const BIRTHDAYS_SHEET_NAME = 'Cumpleanos Web';
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || '{}');
+    if(body.action==='correctPlayerRating'){requirePin_(body.pin);return json_({ok:true,item:correctPlayerRating_(body.item)})}
+    if(body.action==='listRatingCorrections'){requirePin_(body.pin);return json_({ok:true,items:ratingCorrections_()})}
     if(body.action==='createRosterPlayer'){requirePin_(body.pin);return json_({ok:true,...createRosterPlayer_(body.item)})}
     if(body.action==='listPlayerPositions')return json_({ok:true,items:listPlayerPositions_()});
     if(body.action==='savePlayerPosition')return json_({ok:true,item:savePlayerPosition_(body.item)});
@@ -96,10 +98,10 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-12-correccion-publicada-v2',
+    version: '2026-12-moderacion-notas-v1',
     playerPositions: listPlayerPositions_(),
     playerBirthDates: listPlayerBirthDates_(),
-    capabilities: {publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
+    capabilities: {ratingModerationV1:true,publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -488,6 +490,7 @@ function writeMatchRecord_(record) {
 function listMatchRecords_() {
   // Publish aggregate proportions only. Individual ballots remain PIN-protected.
   const records=rawMatchRecords_();if(!records.length)return [];
+  const corrections=ratingCorrections_();
   const votes=listMvpVotes_(),lineups=listRows_(LINEUP_SHEET_NAME,['matchNumber','date','white','black','updatedAt']);
   return records.map(record=>{
     const lineup=lineups.find(x=>Number(x.matchNumber)===Number(record.matchNumber)),players=new Map(),totals=new Map(),voters=new Set();
@@ -501,7 +504,7 @@ function listMatchRecords_() {
       voters.add(voter);totals.set(candidate,(totals.get(candidate)||0)+1);
     });
     const voteProgress=[...totals].map(([id,count])=>({player:players.get(id),share:count/players.size}));
-    return {...record,closed:Boolean(record.closed),mvpAwards:record.closed?record.mvpAwards||[]:[],voteCount:record.closed?Number(record.voteCount||0):null,voteProgress,ratings:publicMatchRatings_(record,lineup,votes)};
+    return {...record,ratingCorrectionsCount:corrections.filter(c=>c.matchNumber===Number(record.matchNumber)&&lineup&&c.matchDate===matchDay_(lineup.date)).length,closed:Boolean(record.closed),mvpAwards:record.closed?record.mvpAwards||[]:[],voteCount:record.closed?Number(record.voteCount||0):null,voteProgress,ratings:publicMatchRatings_(record,lineup,votes)};
   });
 }
 function matchDay_(value) {
@@ -1101,4 +1104,32 @@ function createRosterPlayer_(item){return locked_(()=>{
  const specs=[[PLAYERS_SHEET_NAME,['name','status','updatedAt']],[PLAYER_POSITIONS_SHEET_NAME,PLAYER_POSITIONS_HEADERS],[PLAYER_BIRTH_DATES_SHEET,['player','birthDate','createdAt']],[BIRTHDAYS_SHEET_NAME,['player','day','month','createdAt']]],snapshots=specs.map(([name,headers])=>{const sheet=genericSheet_(name,headers);return{sheet,rows:sheet.getDataRange().getValues()}}),properties=PropertiesService.getScriptProperties(),wasEnabled=properties.getProperty('BIRTHDAYS_ENABLED');
  try{const saved=setWebPlayer_(name,'active'),position={player:saved.name,role,secondaryRole,version:Utilities.getUuid(),updatedAt:new Date().toISOString()};snapshots[1].sheet.appendRow(PLAYER_POSITIONS_HEADERS.map(h=>position[h]));if(birthday){snapshots[2].sheet.appendRow([saved.name,birthDate,new Date().toISOString()]);const sheet=snapshots[3].sheet,rows=sheet.getDataRange().getValues(),headers=rows[0],index=rows.findIndex((r,i)=>i&&participantKey_(r[headers.indexOf('player')])===participantKey_(saved.name)),value={player:saved.name,...birthday,createdAt:new Date().toISOString()},row=headers.map(h=>value[h]??'');if(index>0)sheet.getRange(index+1,1,1,row.length).setValues([row]);else sheet.appendRow(row);properties.setProperty('BIRTHDAYS_ENABLED','true')}SpreadsheetApp.flush();return{item:saved,position,birthDates:listPlayerBirthDates_(),birthdays:publicBirthdays_()}}
  catch(error){for(const snapshot of snapshots){const extra=snapshot.sheet.getLastRow()-snapshot.rows.length;if(extra>0)snapshot.sheet.deleteRows(snapshot.rows.length+1,extra);snapshot.sheet.getRange(1,1,snapshot.rows.length,snapshot.rows[0].length).setValues(snapshot.rows)}properties.setProperty('BIRTHDAYS_ENABLED',wasEnabled||'false');SpreadsheetApp.flush();throw error}
+})}
+
+// Private, append-only administrative corrections. Public state exposes only a count.
+const RATING_CORRECTIONS_SHEET='Correcciones Notas Web';
+function ratingCorrections_(){
+ const sheet=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(RATING_CORRECTIONS_SHEET);if(!sheet)return[];
+ const values=sheet.getDataRange().getValues();return values.slice(1).flatMap(row=>{try{const item=JSON.parse(row[1]);return item&&item.id===row[0]&&Number.isInteger(item.matchNumber)&&typeof item.matchDate==='string'?[item]:[]}catch{return[]}});
+}
+function correctPlayerRating_(item){return locked_(()=>{
+ item=item||{};const number=Number(item.matchNumber),requestId=String(item.requestId||''),reason=String(item.reason||'').trim(),valid=value=>typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=10&&Number.isInteger(value*2);
+ if(!Number.isInteger(number)||number<1||!/^[A-Za-z0-9_-]{8,100}$/.test(requestId))throw Error('Volvé a abrir la herramienta para revisar la calificación.');
+ if(!valid(item.oldNote)||!valid(item.newNote)||item.oldNote===item.newNote)throw Error('La nueva nota debe ser diferente, entre 1 y 10, en pasos de 0,5.');
+ if(reason.length<5||reason.length>300)throw Error('Escribí un motivo de entre 5 y 300 caracteres para dejar constancia.');
+ const lineup=matchLineup_(number),day=matchDay_(lineup.date),record=findMatchRecord_(number);
+ if(!record||!listResults_().some(r=>Number(r.matchNumber)===number&&String(r.played)!=='false')||listRows_(DELETED_DATES_SHEET_NAME,['matchNumber','deletedAt']).some(r=>Number(r.matchNumber)===number))throw Error('Elegí un partido publicado y vigente que tenga calificaciones.');
+ if(item.expectedDate!==day)throw Error('La fecha del partido cambió. Volvé a cargar la calificación.');
+ const voter=[...lineup.white,...lineup.black].find(p=>participantKey_(p)===participantKey_(item.voter)),side=lineup.white.some(p=>participantKey_(p)===participantKey_(voter))?lineup.white:lineup.black,player=side.find(p=>participantKey_(p)===participantKey_(item.player));
+ if(!voter||!player||participantKey_(voter)===participantKey_(player))throw Error('Solo se corrigen notas existentes entre compañeros del mismo equipo.');
+ const sheet=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(MVP_VOTES_SHEET_NAME);if(!sheet)throw Error('Todavía no hay calificaciones para revisar.');const values=sheet.getDataRange().getValues(),headers=values[0],column=h=>headers.indexOf(h),rows=values.map((row,index)=>({row,index})).filter(({row,index})=>index&&Number(row[column('matchNumber')])===number&&participantKey_(row[column('player')])===participantKey_(voter));
+ if(rows.length!==1||column('ratings')<0||column('matchDate')<0)throw Error('No se pudo identificar una única calificación. Revisá los votos de esa fecha.');
+ const {row,index}=rows[0];if(matchDay_(row[column('matchDate')])!==day)throw Error('El voto guardado corresponde a otro día o no tiene fecha verificable.');let notes;try{notes=JSON.parse(row[column('ratings')]||'null')}catch{}if(!Array.isArray(notes))throw Error('Ese voto no tiene calificaciones guardadas. No se inventan notas.');
+ const targets=notes.map((n,i)=>({note:n,index:i})).filter(p=>participantKey_(p.note?.player)===participantKey_(player));if(targets.length!==1||!valid(targets[0].note.note))throw Error('No se encontró una única nota válida de ese compañero.');
+ const existing=ratingCorrections_().find(c=>c.id===requestId);if(existing){if(existing.matchNumber!==number||existing.matchDate!==day||participantKey_(existing.voter)!==participantKey_(voter)||participantKey_(existing.player)!==participantKey_(player)||existing.oldNote!==item.oldNote||existing.newNote!==item.newNote||existing.reason!==reason)throw Error('Ese identificador ya se usó para otra corrección. Actualizá la herramienta.');return{alreadyApplied:true,currentNote:targets[0].note.note}}
+ if(targets[0].note.note!==item.oldNote)throw Error('La nota cambió desde que la abriste. Actualizá la herramienta antes de corregir.');
+ const corrected=notes.map((n,i)=>i===targets[0].index?{...n,note:item.newNote}:n),newRow=row.slice();newRow[column('ratings')]=JSON.stringify(corrected);
+ const audit={id:requestId,matchNumber:number,matchDate:day,voter,player,oldNote:item.oldNote,newNote:item.newNote,reason,createdAt:new Date().toISOString()},auditSheet=genericSheet_(RATING_CORRECTIONS_SHEET,['id','record','createdAt']),auditRows=auditSheet.getLastRow();
+ try{sheet.getRange(index+1,1,1,newRow.length).setValues([newRow]);auditSheet.appendRow([requestId,JSON.stringify(audit),audit.createdAt]);SpreadsheetApp.flush()}catch(error){sheet.getRange(index+1,1,1,row.length).setValues([row]);const extra=auditSheet.getLastRow()-auditRows;if(extra>0)auditSheet.deleteRows(auditRows+1,extra);SpreadsheetApp.flush();throw error}
+ return{alreadyApplied:false,currentNote:item.newNote};
 })}

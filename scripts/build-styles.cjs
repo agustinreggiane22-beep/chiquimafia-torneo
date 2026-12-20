@@ -12,6 +12,7 @@ if(require.main===module){
  if(!/href="css\/site(?:-[a-f0-9]{12})?\.css(?:\?[^"]*)?"/.test(html))throw new Error('Home stylesheet link not found');
  fs.writeFileSync(index,html.replace(/href="css\/site(?:-[a-f0-9]{12})?\.css(?:\?[^"]*)?"/,'href="css/'+filename+'"'));
  for(const file of fs.readdirSync(folder))if(/^site-[a-f0-9]{12}\.css$/.test(file)&&file!==filename)fs.unlinkSync(path.join(folder,file));
+ if(fs.existsSync(path.join(root,'demo-argentina.html')))require('./build-argentina-demo.cjs').build();
  console.log('Built css/'+filename+' from '+sources.length+' source stylesheets; updated index.html.');
 }
 module.exports={build,sources};
