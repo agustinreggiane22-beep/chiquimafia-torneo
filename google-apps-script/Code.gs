@@ -98,10 +98,10 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-12-moderacion-notas-v1',
+    version: '2026-12-moderacion-notas-v2',
     playerPositions: listPlayerPositions_(),
     playerBirthDates: listPlayerBirthDates_(),
-    capabilities: {ratingModerationV1:true,publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
+    capabilities: {ratingModerationV2:true,ratingModerationV1:true,publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -490,7 +490,6 @@ function writeMatchRecord_(record) {
 function listMatchRecords_() {
   // Publish aggregate proportions only. Individual ballots remain PIN-protected.
   const records=rawMatchRecords_();if(!records.length)return [];
-  const corrections=ratingCorrections_();
   const votes=listMvpVotes_(),lineups=listRows_(LINEUP_SHEET_NAME,['matchNumber','date','white','black','updatedAt']);
   return records.map(record=>{
     const lineup=lineups.find(x=>Number(x.matchNumber)===Number(record.matchNumber)),players=new Map(),totals=new Map(),voters=new Set();
@@ -504,7 +503,7 @@ function listMatchRecords_() {
       voters.add(voter);totals.set(candidate,(totals.get(candidate)||0)+1);
     });
     const voteProgress=[...totals].map(([id,count])=>({player:players.get(id),share:count/players.size}));
-    return {...record,ratingCorrectionsCount:corrections.filter(c=>c.matchNumber===Number(record.matchNumber)&&lineup&&c.matchDate===matchDay_(lineup.date)).length,closed:Boolean(record.closed),mvpAwards:record.closed?record.mvpAwards||[]:[],voteCount:record.closed?Number(record.voteCount||0):null,voteProgress,ratings:publicMatchRatings_(record,lineup,votes)};
+    return {...record,closed:Boolean(record.closed),mvpAwards:record.closed?record.mvpAwards||[]:[],voteCount:record.closed?Number(record.voteCount||0):null,voteProgress,ratings:publicMatchRatings_(record,lineup,votes)};
   });
 }
 function matchDay_(value) {
@@ -1106,7 +1105,7 @@ function createRosterPlayer_(item){return locked_(()=>{
  catch(error){for(const snapshot of snapshots){const extra=snapshot.sheet.getLastRow()-snapshot.rows.length;if(extra>0)snapshot.sheet.deleteRows(snapshot.rows.length+1,extra);snapshot.sheet.getRange(1,1,snapshot.rows.length,snapshot.rows[0].length).setValues(snapshot.rows)}properties.setProperty('BIRTHDAYS_ENABLED',wasEnabled||'false');SpreadsheetApp.flush();throw error}
 })}
 
-// Private, append-only administrative corrections. Public state exposes only a count.
+// Private administrative correction history, available only with the admin PIN.
 const RATING_CORRECTIONS_SHEET='Correcciones Notas Web';
 function ratingCorrections_(){
  const sheet=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(RATING_CORRECTIONS_SHEET);if(!sheet)return[];
@@ -1116,7 +1115,7 @@ function correctPlayerRating_(item){return locked_(()=>{
  item=item||{};const number=Number(item.matchNumber),requestId=String(item.requestId||''),reason=String(item.reason||'').trim(),valid=value=>typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=10&&Number.isInteger(value*2);
  if(!Number.isInteger(number)||number<1||!/^[A-Za-z0-9_-]{8,100}$/.test(requestId))throw Error('Volvé a abrir la herramienta para revisar la calificación.');
  if(!valid(item.oldNote)||!valid(item.newNote)||item.oldNote===item.newNote)throw Error('La nueva nota debe ser diferente, entre 1 y 10, en pasos de 0,5.');
- if(reason.length<5||reason.length>300)throw Error('Escribí un motivo de entre 5 y 300 caracteres para dejar constancia.');
+ if(reason.length>300)throw Error('El detalle opcional no puede superar los 300 caracteres.');
  const lineup=matchLineup_(number),day=matchDay_(lineup.date),record=findMatchRecord_(number);
  if(!record||!listResults_().some(r=>Number(r.matchNumber)===number&&String(r.played)!=='false')||listRows_(DELETED_DATES_SHEET_NAME,['matchNumber','deletedAt']).some(r=>Number(r.matchNumber)===number))throw Error('Elegí un partido publicado y vigente que tenga calificaciones.');
  if(item.expectedDate!==day)throw Error('La fecha del partido cambió. Volvé a cargar la calificación.');
