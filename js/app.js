@@ -29,7 +29,7 @@ async function featuredMatch(){
  let playoffRows=[];try{playoffRows=await ChiquiGoals.playoffResults()}catch{}
  if(renderVersion!==featuredRenderVersion)return;
  const playoffMatches=played.filter(m=>Number(m.number)>regularRounds),playoffActive=regularSeasonFinished()&&(playoffMatches.length>0||playoffRows.length>0),match=(playoffActive?playoffMatches[0]:null)||played[0];
- if(!playoffActive&&match?.played&&ChiquiRatingsMath.teamStatus(lastRecord)&&ChiquiRatingsMath.ideal(lastRecord.ratings||[],[],ChiquiSheets.key).length===8){card.hidden=true;card.replaceChildren();return}
+ if(!playoffActive&&match?.played&&ChiquiRatingsMath.teamStatus(lastRecord,new Set([...match.white,...match.black].map(ChiquiSheets.key)).size)&&ChiquiRatingsMath.ideal(lastRecord.ratings||[],[],ChiquiSheets.key).length===8){card.hidden=true;card.replaceChildren();return}
  card.hidden=false;
  if(!match){card.className='featured-match';card.innerHTML='<span class="featured-kicker">★ PARTIDO DESTACADO ★</span><h2>Próximamente</h2><p>Todavía no hay una fecha programada.</p>';return}
  let official=[],scorers={names:[],value:0},assists={names:[],value:0},record=null;
