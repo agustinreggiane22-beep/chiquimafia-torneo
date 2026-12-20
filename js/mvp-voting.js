@@ -74,7 +74,7 @@
   node.dataset.phase=state;$('#mvpVotingDialog').dataset.phase=state;
   if(!r){node.textContent='La votación estará disponible cuando se publique el partido.';return}
   if(state==='scheduled')node.textContent=`Abre ${date(r.opensAt)} · Hora de Argentina`;
-  else if(state==='closed')node.textContent=r.closed?`Votación cerrada · ${date(r.closesAt)}`:'Votación cerrada · Actualizando el resultado…';
+  else if(state==='closed')node.textContent=r.closed?`Votación cerrada · ${date(r.closedAt||r.closesAt)}`:'Votación cerrada · Actualizando el resultado…';
   else {const diff=Date.parse(r.closesAt)-now(),hours=Math.floor(diff/3600000),minutes=Math.floor(diff%3600000/60000);node.textContent=`Votación abierta · Quedan ${hours} h ${minutes} min · Cierra ${date(r.closesAt)}`}
  }
  function render(){

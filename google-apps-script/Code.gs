@@ -34,7 +34,7 @@ function doPost(e) {
     if(body.action==='saveBirthdayAdmin'){requirePin_(body.pin);return json_({ok:true,...saveBirthdayAdmin_(body.item)})}
     if(body.action==='deleteBirthdayAdmin'){requirePin_(body.pin);return json_({ok:true,...deleteBirthdayAdmin_(body.player)})}
     if (body.action === 'submit') throw new Error('Los goles los registra el administrador. Usá Votación de MVP.');
-    if (body.action === 'voteMvp') { migrateMvpSchedule_(); return json_({ok:true,item:voteMvp_(body.item)}); }
+    if (body.action === 'voteMvp') { migrateMvpSchedule_(); const item=voteMvp_(body.item); try{closeMvpVoting()}catch(error){console.error('Cierre de MVP pendiente: '+error.message)} return json_({ok:true,item}); }
     if (body.action === 'listMatchRecords') { closeMvpVoting(); return json_({ok:true,items:listMatchRecords_(),serverNow:new Date().toISOString()}); }
     if (body.action === 'listMvpVotes') { requirePin_(body.pin); closeMvpVoting(); return json_({ok:true,items:listMvpVotes_()}); }
     if (body.action === 'list') return json_({ ok: true, items: list_() });
@@ -98,10 +98,10 @@ function tournamentState_() {
   closeMvpVoting();
   return {
     ok: true,
-    version: '2026-12-cierre-domingo20-v1',
+    version: '2026-12-cierre-completo-v1',
     playerPositions: listPlayerPositions_(),
     playerBirthDates: listPlayerBirthDates_(),
-    capabilities: {sundayVotingDeadlineV1:true,ratingModerationV2:true,ratingModerationV1:true,publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
+    capabilities: {allVotersCloseV1:true,sundayVotingDeadlineV1:true,ratingModerationV2:true,ratingModerationV1:true,publishedReplacementV1:true,sharedPlayerPositionsV1:true,publishedSubstitutesV1:true,clubFixturesV1:true,matchVotingV2:true,matchRatingsV1:true,matchRatingsEnabled:PropertiesService.getScriptProperties().getProperty('MATCH_RATINGS_ENABLED')==='true',matchParticipationV2:true,voteProgress:true,duelsV1:true,assistsV1:true,substitutesV1:true,participantCorrectionV1:true,sharedLiveV1:true,birthdaysV1:birthdaysReady_(),birthdayAdminV1:true,birthdaysAdminOnly:true},
     birthdays: publicBirthdays_(),
     automationReady: automationReady_(),
     serverNow: new Date().toISOString(),
@@ -632,20 +632,34 @@ function migrateMvpSchedule_() {
     SpreadsheetApp.flush();properties.setProperty(flag,'true');
   });
 }
+// Count each actual participant once; unused reserves and absent players are not in the lineup.
+function allMvpParticipantsVoted_(record,votes){
+ if(Date.now()<Date.parse(record.opensAt))return false;
+ let lineup;try{lineup=matchLineup_(record.matchNumber);if(matchDay_(lineup.date)!==matchDay_(record.matchDate))return false}catch{return false}
+ const eligible=new Set([...lineup.white,...lineup.black].map(participantKey_));if(!eligible.size)return false;
+ const voters=new Set();for(const vote of votes){
+  if(Number(vote.matchNumber)!==Number(record.matchNumber))continue;
+  const voter=participantKey_(vote.player),candidate=participantKey_(vote.candidate);
+  if(!eligible.has(voter)||!eligible.has(candidate)||voter===candidate)continue;
+  if(vote.matchDate&&!sameRatingDay_(vote.matchDate,matchDay_(lineup.date)))continue;
+  voters.add(voter);
+ }
+ return voters.size===eligible.size;
+}
 function closeMvpVoting() {
-  migrateMvpSchedule_();
-  const due=record=>!record.closed&&Date.now()>=Date.parse(record.closesAt);
-  if(!rawMatchRecords_().some(due))return;
-  return locked_(()=>{
-    const pending=rawMatchRecords_().filter(due);if(!pending.length)return;
-    const votes=listMvpVotes_();
-    pending.forEach(record=>{
-      const totals=new Map();votes.filter(v=>Number(v.matchNumber)===Number(record.matchNumber)).forEach(v=>{
-        const id=participantKey_(v.candidate),row=totals.get(id)||{player:v.candidate,votes:0};row.votes++;totals.set(id,row);
-      });
-      record.mvpAwards=splitAward_([...totals.values()],1,x=>x.votes);record.voteCount=[...totals.values()].reduce((sum,row)=>sum+row.votes,0);record.closed=true;record.closedAt=new Date().toISOString();writeMatchRecord_(record);
-    });SpreadsheetApp.flush();
-  });
+ migrateMvpSchedule_();
+ const due=(record,votes)=>!record.closed&&(Date.now()>=Date.parse(record.closesAt)||allMvpParticipantsVoted_(record,votes));
+ const open=rawMatchRecords_().filter(record=>!record.closed);if(!open.length)return;
+ const initialVotes=listMvpVotes_();if(!open.some(record=>due(record,initialVotes)))return;
+ return locked_(()=>{
+  const votes=listMvpVotes_(),pending=rawMatchRecords_().filter(record=>due(record,votes));if(!pending.length)return;
+  pending.forEach(record=>{
+   const totals=new Map();votes.filter(v=>Number(v.matchNumber)===Number(record.matchNumber)).forEach(v=>{
+    const id=participantKey_(v.candidate),row=totals.get(id)||{player:v.candidate,votes:0};row.votes++;totals.set(id,row);
+   });
+   record.mvpAwards=splitAward_([...totals.values()],1,x=>x.votes);record.voteCount=[...totals.values()].reduce((sum,row)=>sum+row.votes,0);record.closed=true;record.closedAt=new Date().toISOString();writeMatchRecord_(record);
+  });SpreadsheetApp.flush();
+ });
 }
 function listMvp_() {
   const records=rawMatchRecords_(),managed=new Set(records.map(r=>Number(r.matchNumber)));
