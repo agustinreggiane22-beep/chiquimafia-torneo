@@ -1,6 +1,6 @@
 # Corrección administrativa de una nota
 
-Administración → Corregir calificaciones permite elegir partido, votante y compañero calificado y cambiar una sola nota del 1 al 10 en pasos de 0,5. Exige confirmación, sin pedir un motivo; no preselecciona una nota nueva. Sirve con siete compañeros o con el número real de compañeros que participaron, incluidos suplentes.
+Administración → Marcador oficial → Sanciones y calificaciones → Corregir calificaciones permite elegir partido, votante y compañero calificado y cambiar una sola nota del 1 al 10 en pasos de 0,5. Exige confirmación, sin pedir un motivo; no preselecciona una nota nueva. Sirve con siete compañeros o con el número real de compañeros que participaron, incluidos suplentes.
 
 El servidor exige PIN y verifica partido publicado vigente, día exacto, participación de ambos en el mismo equipo, voto único con fecha verificable y existencia de una única nota del compañero. No agrega calificaciones a votos antiguos que no las tenían. La nota anterior debe seguir siendo la que abrió el formulario: si cambió, se rechaza la operación para actualizar y revisar.
 
