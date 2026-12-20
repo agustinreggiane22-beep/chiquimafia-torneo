@@ -1,0 +1,11 @@
+# Efectos del resultado y equipo provisorio
+
+Los resultados con diferencia de uno o dos goles usan fuego; desde tres, hielo; los empates, humo. No se agrega un efecto a partidos futuros ni a resultados sin marcador verificable. La tarjeta grande y la compacta al lado de la caja comparten las mismas reglas y texturas. «Ver partido» mantiene su enlace de navegación y recibe el marco del efecto. Los próximos equipos y los cruces individuales de playoffs conservan su presentación.
+
+Las tres texturas se generaron a partir de la dirección artística aprobada. Los originales permanecen en `/workspace/generated_images`; los WebP para la web pesan aproximadamente 277, 258 y 222 KB. Se carga el material elegido para cada resultado, sin video ni dependencias externas. El texto, los datos y los enlaces son HTML, no parte de la imagen. Canvas aporta brasas, nieve o humo tenue y un halo exterior al botón; el centro del botón se excluye del dibujo. Las animaciones se detienen fuera de vista y con la página oculta. Se respeta la preferencia de reducir movimiento.
+
+`demo-fuego-hielo.html` permite probar los tres resultados ilustrativos en las dos escalas, pausar el movimiento y abrir un detalle ficticio. No accede a Apps Script ni modifica datos del torneo.
+
+El equipo de la fecha provisorio aparece al superar estrictamente la mitad de los votos elegibles, si hay ocho jugadores con notas válidas. La proporción se obtiene del avance público que ya sirve el backend, sin consultas a votos privados. Se etiqueta «Provisorio» y se recalcula con las nuevas notas. El desempate sigue usando el promedio general. Al cerrar pasa al estado definitivo. El MVP del equipo provisorio figura «Votación en curso» hasta que esté confirmado. No cambia el plazo ni las reglas de cierre automático.
+
+Pruebas: selección de efectos y mayoría estricta en `tests/match-element-effects.test.cjs`; transición provisorio, mitad exacta y cierre en `tests/home-vote-summary.cjs`. Las pruebas del navegador usan datos simulados.
