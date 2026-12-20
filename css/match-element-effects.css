@@ -4,3 +4,6 @@
 @keyframes element-edge-drift{from{transform:translate(0,0) scale(1);filter:brightness(.98)}to{transform:translate(.3%,-.6%) scale(1.025);filter:brightness(1.12)}}@keyframes element-button-drift{from{background-position:48% 100%;filter:brightness(.95)}to{background-position:52% 97%;filter:brightness(1.18)}}@media(prefers-reduced-motion:reduce){.match-edge-flow,.match-element-button::before{animation:none!important}}
 
 #inicio #recentResultCard .recent-match-link-label{display:table;max-width:100%;margin:7px auto 0;padding:4px 9px;min-height:23px;border-radius:20px;font:700 12px/1.1 Inter,sans-serif;letter-spacing:0;text-transform:none}#inicio #recentResultCard .recent-match-link-label::before{inset:-5px;padding:5px}#inicio #recentResultCard.is-mvp-voting .recent-match-link-label{display:none}
+
+/* Compact results keep the photographic material and button frame, without moving layers. */
+.match-element-card[data-effect-static=true] .match-element-button::before{animation:none!important;transform:none!important}
